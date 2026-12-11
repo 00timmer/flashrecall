@@ -1,0 +1,2863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#6C5CE7">
+<title>FlashRecall</title>
+<style>
+:root {
+  --primary: #6C5CE7;
+  --primary-light: #a29bfe;
+  --primary-dark: #5a4bd1;
+  --secondary: #FF6B6B;
+  --secondary-light: #ff8787;
+  --success: #00b894;
+  --warning: #fdcb6e;
+  --danger: #e17055;
+  --orange: #e67e22;
+  --bg: #f8f9fa;
+  --bg-card: #ffffff;
+  --bg-modal: #ffffff;
+  --text: #2d3436;
+  --text-secondary: #636e72;
+  --text-muted: #b2bec3;
+  --border: #dfe6e9;
+  --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --nav-height: 64px;
+  --header-height: 56px;
+}
+[data-theme="dark"] {
+  --bg: #1a1a2e;
+  --bg-card: #25253e;
+  --bg-modal: #2a2a45;
+  --text: #eee;
+  --text-secondary: #a0a0b8;
+  --text-muted: #6c6c85;
+  --border: #3a3a55;
+  --shadow: 0 2px 12px rgba(0,0,0,0.3);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.4);
+  --primary: #7c6cf7;
+  --primary-light: #9d90ff;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { height:100%; overflow:hidden; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  transition: background 0.3s, color 0.3s;
+  overscroll-behavior: none;
+}
+.app { height:100%; display:flex; flex-direction:column; }
+.header {
+  background: linear-gradient(135deg, #6C5CE7, #a855f7);
+  color: #fff;
+  padding-top: calc(var(--safe-top) + 12px);
+  padding-bottom: 12px;
+  padding-left: 20px;
+  padding-right: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: calc(var(--safe-top) + var(--header-height));
+  position: relative;
+  z-index: 100;
+  flex-shrink: 0;
+}
+.header-title { font-size:22px; font-weight:700; letter-spacing:-0.5px; }
+.header-btn {
+  background: rgba(255,255,255,0.2);
+  border: none; color: #fff;
+  width: 38px; height: 38px;
+  border-radius: 50%; font-size: 18px;
+  cursor: pointer; display: flex;
+  align-items: center; justify-content: center;
+  transition: background 0.2s;
+}
+.header-btn:active { background: rgba(255,255,255,0.35); }
+.header-left, .header-right { display:flex; gap:8px; align-items:center; }
+.content {
+  flex: 1; overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 16px);
+}
+.content.no-nav { padding-bottom: calc(var(--safe-bottom) + 16px); }
+.content::-webkit-scrollbar { width:0; }
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--bg-card);
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding-bottom: var(--safe-bottom);
+  z-index: 100;
+  transition: background 0.3s;
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; padding: 8px 0 6px;
+  cursor: pointer; color: var(--text-muted);
+  transition: color 0.2s; border: none;
+  background: none; font-size: 10px; font-family: inherit;
+}
+.nav-item.active { color: var(--primary); }
+.nav-item svg { width:24px; height:24px; margin-bottom:2px; }
+.nav-label { font-size:10px; font-weight:600; }
+.card {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: 18px; margin: 12px 16px;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s, box-shadow 0.2s, background 0.3s;
+}
+.card:active { transform: scale(0.98); }
+.btn {
+  display: inline-flex; align-items: center;
+  justify-content: center; gap: 8px;
+  padding: 12px 24px; border-radius: 12px;
+  border: none; font-size: 15px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s; font-family: inherit;
+}
+.btn:active { transform: scale(0.95); }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:active { background: var(--primary-dark); }
+.btn-secondary { background: var(--border); color: var(--text); }
+.btn-success { background: var(--success); color: #fff; }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+.btn-full { width: 100%; }
+.btn-lg { padding: 16px 32px; font-size: 17px; border-radius: 14px; }
+.btn-sm { padding: 8px 16px; font-size: 13px; border-radius: 8px; }
+.fab {
+  position: fixed;
+  bottom: calc(var(--nav-height) + var(--safe-bottom) + 20px);
+  right: 20px; width: 56px; height: 56px;
+  border-radius: 50%; background: var(--primary);
+  color: #fff; border: none; font-size: 28px;
+  cursor: pointer; box-shadow: 0 4px 16px rgba(108,92,231,0.4);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 50; transition: transform 0.2s, box-shadow 0.2s;
+}
+.fab:active { transform: scale(0.9); }
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.5); z-index: 200;
+  display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s;
+}
+.modal-overlay.show { opacity: 1; pointer-events: auto; }
+.modal {
+  background: var(--bg-modal);
+  border-radius: 20px 20px 0 0;
+  width: 100%; max-width: 500px;
+  max-height: 90vh; overflow-y: auto;
+  padding: 24px 20px calc(var(--safe-bottom) + 24px);
+  transform: translateY(100%);
+  transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.modal-overlay.show .modal { transform: translateY(0); }
+.modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+.modal-title { font-size:20px; font-weight:700; }
+.modal-close {
+  width:32px; height:32px; border-radius:50%;
+  background: var(--border); border:none; font-size:18px;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  color: var(--text-secondary);
+}
+.form-group { margin-bottom: 16px; }
+.form-label { display:block; font-size:13px; font-weight:600; color:var(--text-secondary); margin-bottom:6px; }
+.form-input, .form-textarea {
+  width: 100%; padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 10px; font-size: 15px;
+  font-family: inherit; background: var(--bg);
+  color: var(--text); outline: none;
+  transition: border-color 0.2s;
+}
+.form-input:focus, .form-textarea:focus { border-color: var(--primary); }
+.form-textarea { resize: vertical; min-height: 80px; }
+.deck-card { cursor: pointer; position: relative; }
+.deck-name { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+.deck-meta { font-size: 13px; color: var(--text-secondary); }
+.deck-stats { display:flex; gap:16px; margin-top:10px; }
+.deck-stat { text-align:center; }
+.deck-stat-val { font-size:18px; font-weight:700; color:var(--primary); }
+.deck-stat-label { font-size:11px; color:var(--text-muted); }
+.deck-actions { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+.progress-bar { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; margin-top: 8px; }
+.progress-fill { height:100%; border-radius:4px; background:linear-gradient(90deg, var(--primary), var(--primary-light)); transition:width 0.5s ease; }
+.stat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:0 16px; margin-top:12px; }
+.stat-box { background:var(--bg-card); border-radius:var(--radius-sm); padding:14px 10px; text-align:center; box-shadow:var(--shadow); }
+.stat-val { font-size:24px; font-weight:800; color:var(--primary); }
+.stat-label { font-size:11px; color:var(--text-secondary); margin-top:2px; }
+.study-card {
+  background: var(--bg-card); border-radius: 20px;
+  padding: 32px 24px; margin: 16px;
+  min-height: 200px; display: flex;
+  flex-direction: column; align-items: center;
+  justify-content: center; box-shadow: var(--shadow-lg);
+  position: relative; overflow: hidden;
+}
+.study-front { font-size:24px; font-weight:700; text-align:center; line-height:1.4; }
+.study-back {
+  font-size:22px; font-weight:600; text-align:center;
+  line-height:1.4; color:var(--primary);
+  transition: filter 0.6s ease;
+}
+.study-back.blurred { filter: blur(12px); }
+.study-back.clearing { animation: blurClear 0.6s ease forwards; }
+@keyframes blurClear { from { filter: blur(12px); } to { filter: blur(0px); } }
+.study-divider { width:60px; height:3px; background:var(--primary-light); border-radius:2px; margin:20px 0; }
+.study-friction-msg { font-size:16px; color:var(--text-secondary); text-align:center; margin-top:16px; font-weight:500; }
+.study-countdown { font-size:48px; font-weight:800; color:var(--primary); margin-top:12px; }
+.study-progress { display:flex; align-items:center; gap:10px; padding:12px 16px; }
+.study-progress-text { font-size:14px; font-weight:600; color:var(--text-secondary); white-space:nowrap; }
+.study-progress-bar { flex:1; height:6px; background:var(--border); border-radius:3px; overflow:hidden; }
+.study-progress-fill { height:100%; background:var(--primary); border-radius:3px; transition:width 0.3s; }
+.study-timer { font-size:13px; color:var(--text-muted); font-weight:600; white-space:nowrap; }
+.sprint-bar { height:6px; background:var(--border); border-radius:3px; margin:0 16px; overflow:hidden; }
+.sprint-bar-fill { height:100%; background:var(--primary); transition:width 0.1s linear; border-radius:3px; }
+.sprint-bar-fill.warning { background:var(--orange); }
+.sprint-bar-fill.danger { background:var(--secondary); }
+.eval-row { display:flex; gap:10px; padding:0 16px; margin-top:12px; }
+.eval-btn {
+  flex:1; padding:16px 8px; border:3px solid transparent;
+  border-radius:14px; font-size:14px; font-weight:700;
+  cursor:pointer; text-align:center; transition:all 0.2s;
+  font-family:inherit; display:flex; flex-direction:column;
+  align-items:center; gap:4px;
+}
+.eval-btn:active { transform: scale(0.95); }
+.eval-btn.suggested { border-color: currentColor; transform: scale(1.05); }
+.eval-remembered { background: rgba(0,184,148,0.12); color: var(--success); }
+.eval-vague { background: rgba(230,126,34,0.12); color: var(--orange); }
+.eval-forgot { background: rgba(255,107,107,0.12); color: var(--secondary); }
+.eval-icon { font-size:24px; }
+.eval-label { font-size:13px; }
+.eval-hint { font-size:10px; opacity:0.7; }
+.onboarding {
+  position:fixed; inset:0;
+  background:linear-gradient(135deg, #6C5CE7, #a855f7);
+  z-index:1000; display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  color:#fff; padding:40px 24px;
+  padding-top:calc(var(--safe-top) + 40px);
+  padding-bottom:calc(var(--safe-bottom) + 40px);
+}
+.onboarding-content {
+  flex:1; display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  text-align:center; max-width:340px;
+}
+.onboarding-logo { font-size:48px; font-weight:800; margin-bottom:8px; letter-spacing:-1px; }
+.onboarding-subtitle { font-size:18px; opacity:0.9; margin-bottom:32px; line-height:1.5; }
+.onboarding-icon { font-size:64px; margin-bottom:24px; }
+.onboarding-title { font-size:24px; font-weight:700; margin-bottom:12px; }
+.onboarding-desc { font-size:16px; opacity:0.85; line-height:1.6; }
+.onboarding-dots { display:flex; gap:8px; margin:32px 0; }
+.onboarding-dot { width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,0.4); transition:all 0.3s; }
+.onboarding-dot.active { background:#fff; width:24px; border-radius:4px; }
+.onboarding-btns { display:flex; gap:12px; width:100%; max-width:340px; }
+.onboarding-btn {
+  flex:1; padding:14px; border-radius:12px;
+  border:2px solid rgba(255,255,255,0.3);
+  background:transparent; color:#fff;
+  font-size:16px; font-weight:600;
+  cursor:pointer; font-family:inherit; transition:all 0.2s;
+}
+.onboarding-btn.primary { background:#fff; color:var(--primary); border-color:#fff; }
+.onboarding-btn:active { transform:scale(0.95); }
+.friction-levels { display:flex; gap:12px; margin-top:20px; width:100%; }
+.friction-box { flex:1; background:rgba(255,255,255,0.15); border-radius:12px; padding:14px 10px; text-align:center; }
+.friction-box-title { font-size:14px; font-weight:700; margin-bottom:4px; }
+.friction-box-desc { font-size:11px; opacity:0.8; }
+.blur-demo { font-size:28px; font-weight:700; margin:24px 0; animation:blurDemo 3s ease-in-out infinite; }
+@keyframes blurDemo { 0%,100% { filter:blur(12px); opacity:0.5; } 50% { filter:blur(0px); opacity:1; } }
+.empty-state { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:60px 32px; text-align:center; }
+.empty-icon { font-size:64px; margin-bottom:16px; opacity:0.6; }
+.empty-title { font-size:18px; font-weight:700; margin-bottom:8px; color:var(--text); }
+.empty-desc { font-size:14px; color:var(--text-secondary); line-height:1.5; }
+.template-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+.template-card {
+  background:var(--bg); border:2px solid var(--border);
+  border-radius:12px; padding:16px 12px; text-align:center;
+  cursor:pointer; transition:all 0.2s; font-family:inherit; color:var(--text);
+}
+.template-card:active { border-color:var(--primary); transform:scale(0.97); }
+.template-icon { font-size:28px; margin-bottom:6px; }
+.template-name { font-size:13px; font-weight:600; }
+.mastery-dots { display:flex; gap:3px; margin-top:4px; }
+.mastery-dot { width:8px; height:8px; border-radius:50%; background:var(--border); }
+.mastery-dot.filled { background:var(--primary); }
+.mastery-dot.lv1 { background:var(--secondary); }
+.mastery-dot.lv2 { background:var(--warning); }
+.mastery-dot.lv3 { background:var(--success); }
+.summary-card {
+  background:var(--bg-card); border-radius:20px;
+  padding:32px 24px; margin:16px; text-align:center;
+  box-shadow:var(--shadow-lg);
+}
+.summary-emoji { font-size:56px; margin-bottom:12px; }
+.summary-title { font-size:24px; font-weight:800; margin-bottom:4px; }
+.summary-sub { font-size:14px; color:var(--text-secondary); margin-bottom:24px; }
+.summary-stats { display:flex; justify-content:center; gap:24px; margin-bottom:24px; }
+.summary-stat-val { font-size:28px; font-weight:800; }
+.summary-stat-label { font-size:12px; color:var(--text-secondary); }
+.mastery-dist { display:flex; gap:8px; justify-content:center; margin-bottom:24px; }
+.mastery-dist-item { text-align:center; padding:10px 14px; border-radius:10px; background:var(--bg); }
+.mastery-dist-count { font-size:20px; font-weight:700; }
+.mastery-dist-label { font-size:10px; color:var(--text-secondary); }
+.summary-btns { display:flex; flex-direction:column; gap:10px; }
+.activity-row { display:flex; gap:4px; justify-content:center; padding:0 16px; margin-top:12px; }
+.activity-cell {
+  width:36px; height:36px; border-radius:6px;
+  background:var(--border); display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  font-size:8px; color:var(--text-muted); transition:background 0.3s;
+}
+.activity-cell.active { background:var(--primary); color:#fff; }
+.card-item { display:flex; align-items:center; padding:12px 0; border-bottom:1px solid var(--border); gap:10px; }
+.card-item-content { flex:1; min-width:0; }
+.card-item-front { font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.card-item-back { font-size:12px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.card-item-actions { display:flex; gap:6px; flex-shrink:0; }
+.card-item-btn {
+  width:32px; height:32px; border-radius:8px;
+  border:none; font-size:14px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--bg); color:var(--text-secondary);
+}
+.card-item-cat { display:inline-block; padding:2px 8px; border-radius:10px; font-size:10px; font-weight:600; background:var(--primary-light); color:#fff; margin-top:2px; }
+.card-item-weak { display:inline-block; padding:2px 8px; border-radius:10px; font-size:10px; font-weight:600; background:var(--orange); color:#fff; margin-top:2px; margin-left:4px; }
+.setting-group { margin:12px 16px; }
+.setting-group-title { font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; padding-left:4px; }
+.setting-item {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 16px; background:var(--bg-card);
+  margin-bottom:2px; cursor:pointer; transition:background 0.3s;
+}
+.setting-item:first-of-type { border-radius:12px 12px 0 0; }
+.setting-item:last-of-type { border-radius:0 0 12px 12px; margin-bottom:0; }
+.setting-item:only-of-type { border-radius:12px; }
+.setting-left { display:flex; align-items:center; gap:12px; }
+.setting-icon { font-size:20px; width:36px; height:36px; border-radius:8px; background:var(--bg); display:flex; align-items:center; justify-content:center; }
+.setting-label { font-size:15px; font-weight:500; }
+.setting-val { font-size:14px; color:var(--text-muted); }
+.toggle { width:48px; height:28px; background:var(--border); border-radius:14px; position:relative; cursor:pointer; transition:background 0.3s; flex-shrink:0; }
+.toggle.active { background:var(--primary); }
+.toggle::after {
+  content:''; position:absolute;
+  width:22px; height:22px; background:#fff;
+  border-radius:50%; top:3px; left:3px;
+  transition:transform 0.3s;
+  box-shadow:0 1px 3px rgba(0,0,0,0.2);
+}
+.toggle.active::after { transform:translateX(20px); }
+.how-step { display:flex; gap:14px; padding:14px 0; }
+.how-num {
+  width:28px; height:28px; border-radius:50%;
+  background:var(--primary); color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-size:14px; font-weight:700; flex-shrink:0;
+}
+.how-text { font-size:14px; line-height:1.5; color:var(--text-secondary); }
+.how-text strong { color:var(--text); }
+@keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+@keyframes pulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.05); } }
+.fade-in { animation:fadeIn 0.3s ease; }
+.page { display:none; flex:1; flex-direction:column; overflow-y:auto; -webkit-overflow-scrolling:touch; min-height:0; }
+.page.active { display:flex; }
+.friction-btns { display:flex; gap:10px; padding:0 16px; margin-top:12px; }
+.friction-btn {
+  flex:1; padding:14px; border-radius:12px; border:none;
+  font-size:15px; font-weight:600; cursor:pointer;
+  font-family:inherit; transition:all 0.2s;
+}
+.friction-btn:active { transform:scale(0.95); }
+.friction-btn-recall { background:var(--primary); color:#fff; }
+.friction-btn-dunno { background:var(--border); color:var(--text-secondary); }
+.lockin-overlay {
+  position:absolute; inset:0;
+  background:rgba(108,92,231,0.05);
+  display:flex; align-items:center; justify-content:center;
+  border-radius:20px;
+}
+.lockin-text { font-size:15px; color:var(--primary); font-weight:600; }
+.streak-badge {
+  display:inline-flex; align-items:center; gap:4px;
+  background:linear-gradient(135deg, #ff9a56, #ff6b6b);
+  color:#fff; padding:4px 10px; border-radius:20px;
+  font-size:13px; font-weight:700;
+}
+.section-title {
+  font-size:13px; font-weight:700; color:var(--text-muted);
+  text-transform:uppercase; letter-spacing:1px;
+  padding:16px 20px 8px;
+}
+.deck-select-item {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 16px; border-bottom:1px solid var(--border); cursor:pointer;
+}
+.deck-select-item:active { background:var(--bg); }
+.deck-select-name { font-weight:600; font-size:15px; }
+.deck-select-due { font-size:13px; color:var(--primary); font-weight:600; }
+.confirm-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.5);
+  z-index:300; display:flex; align-items:center; justify-content:center;
+  padding:24px; opacity:0; pointer-events:none; transition:opacity 0.2s;
+}
+.confirm-overlay.show { opacity:1; pointer-events:auto; }
+.confirm-box { background:var(--bg-modal); border-radius:16px; padding:24px; max-width:320px; width:100%; text-align:center; }
+.confirm-title { font-size:18px; font-weight:700; margin-bottom:8px; }
+.confirm-msg { font-size:14px; color:var(--text-secondary); margin-bottom:20px; line-height:1.5; }
+.confirm-btns { display:flex; gap:10px; }
+.confirm-btns .btn { flex:1; }
+.mastery-bar-chart { display:flex; align-items:flex-end; gap:12px; justify-content:center; padding:20px; height:160px; }
+.mastery-bar-col { display:flex; flex-direction:column; align-items:center; gap:6px; flex:1; }
+.mastery-bar { width:100%; min-height:8px; border-radius:6px 6px 0 0; transition:height 0.5s ease; }
+.mastery-bar-val { font-size:16px; font-weight:700; }
+.mastery-bar-label { font-size:11px; color:var(--text-secondary); text-align:center; }
+.about-logo { font-size:32px; font-weight:800; color:var(--primary); text-align:center; margin:20px 0 8px; }
+.about-version { text-align:center; color:var(--text-muted); font-size:13px; margin-bottom:16px; }
+.category-filter-bar { display:flex; gap:8px; overflow-x:auto; padding:8px 16px; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+.category-filter-bar::-webkit-scrollbar { display:none; }
+.category-pill {
+  display:inline-flex; align-items:center; gap:4px;
+  padding:6px 14px; border-radius:20px;
+  border:2px solid var(--border); background:var(--bg);
+  color:var(--text-secondary); font-size:13px; font-weight:600;
+  cursor:pointer; white-space:nowrap; transition:all 0.2s;
+  font-family:inherit; flex-shrink:0;
+}
+.category-pill:active { transform:scale(0.95); }
+.category-pill.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+.cat-count { font-size:11px; opacity:0.7; }
+.cat-select-list { padding:0 16px; }
+.cat-select-item { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--border); cursor:pointer; }
+.cat-checkbox { width:22px; height:22px; border-radius:6px; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:14px; color:#fff; transition:all 0.2s; flex-shrink:0; }
+.cat-checkbox.checked { background:var(--primary); border-color:var(--primary); }
+.cat-select-label { flex:1; font-size:15px; font-weight:500; }
+.cat-select-count { font-size:13px; color:var(--text-muted); }
+.cat-select-actions { display:flex; gap:8px; padding:12px 16px; }
+.cat-select-actions .btn { flex:1; }
+/* Mode selection grid */
+.mode-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 16px; }
+.mode-card {
+  background:var(--bg-card); border-radius:14px;
+  padding:16px; text-align:center; cursor:pointer;
+  box-shadow:var(--shadow); transition:all 0.2s;
+  border:2px solid transparent;
+}
+.mode-card:active { transform:scale(0.97); border-color:var(--primary); }
+.mode-card.disabled { opacity:0.4; pointer-events:none; }
+.mode-icon { font-size:28px; margin-bottom:6px; }
+.mode-name { font-size:14px; font-weight:700; }
+.mode-desc { font-size:11px; color:var(--text-secondary); margin-top:2px; }
+/* Mode settings panel */
+.mode-settings-panel { padding:16px; }
+.mode-setting-row { margin-bottom:14px; }
+.mode-setting-row label { display:block; font-size:14px; font-weight:600; color:var(--text-secondary); margin-bottom:6px; }
+.mode-setting-input {
+  width:80px; padding:10px 14px; border:2px solid var(--border);
+  border-radius:10px; font-size:16px; font-family:inherit;
+  background:var(--bg); color:var(--text); outline:none;
+  text-align:center;
+}
+.mode-setting-input:focus { border-color:var(--primary); }
+.mode-setting-hint { font-size:12px; color:var(--text-muted); margin-top:4px; }
+.mode-toggle-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.code-picker { max-height:250px; overflow-y:auto; background:var(--bg); border-radius:10px; padding:10px; margin-top:8px; }
+.code-picker::-webkit-scrollbar { width:4px; }
+.code-picker::-webkit-scrollbar-thumb { background:var(--primary-light); border-radius:2px; }
+.picker-group { margin-bottom:8px; }
+.picker-group-header { display:flex; align-items:center; gap:8px; padding:6px 4px; cursor:pointer; border-radius:6px; }
+.picker-group-header:hover { background:var(--bg-card); }
+.picker-group-header input[type="checkbox"] { accent-color:var(--primary); width:16px; height:16px; cursor:pointer; }
+.picker-group-header span { font-size:13px; font-weight:600; color:var(--primary); }
+.picker-items { display:flex; flex-wrap:wrap; gap:4px; padding:4px 0 4px 24px; }
+.picker-item { display:flex; align-items:center; gap:4px; padding:3px 8px; background:var(--bg-card); border-radius:6px; cursor:pointer; font-size:12px; }
+.picker-item:hover { background:var(--border); }
+.picker-item input[type="checkbox"] { accent-color:var(--primary); width:14px; height:14px; cursor:pointer; }
+.picker-item label { cursor:pointer; color:var(--text); white-space:nowrap; }
+.picker-actions { display:flex; gap:8px; margin-bottom:8px; }
+.picker-actions .btn { padding:6px 12px; font-size:12px; }
+/* Sequence mode */
+.seq-cards { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-bottom:20px; padding:0 16px; }
+.seq-card-item { background:var(--bg-card); border-radius:10px; padding:14px 10px; text-align:center; min-width:70px; box-shadow:var(--shadow); }
+.seq-card-item .seq-code { font-size:22px; font-weight:800; color:var(--text); }
+.seq-card-item .seq-name { font-size:11px; color:var(--primary); margin-top:4px; }
+.seq-card-item.hidden .seq-code { visibility:hidden; }
+.seq-card-item.hidden .seq-name { visibility:hidden; }
+.seq-mode-toggle { display:flex; gap:0; margin-bottom:16px; justify-content:center; }
+.seq-mode-toggle button {
+  padding:8px 20px; border:2px solid var(--border);
+  background:var(--bg-card); color:var(--text-muted);
+  font-size:13px; cursor:pointer; font-family:inherit;
+}
+.seq-mode-toggle button:first-child { border-radius:8px 0 0 8px; }
+.seq-mode-toggle button:last-child { border-radius:0 8px 8px 0; }
+.seq-mode-toggle button.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+.seq-recall-slots { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:16px; padding:0 16px; }
+.seq-slot {
+  width:56px; height:56px; background:var(--bg-card);
+  border:2px solid var(--border); border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:16px; font-weight:700; color:var(--text);
+  box-shadow:var(--shadow);
+}
+.seq-slot.current { border-color:var(--primary); background:rgba(108,92,231,0.08); }
+.seq-slot.correct { border-color:var(--success); background:rgba(0,184,148,0.08); color:var(--success); }
+.seq-slot.wrong { border-color:var(--secondary); background:rgba(255,107,107,0.08); color:var(--secondary); }
+.seq-options { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; padding:0 16px; }
+.seq-opt-btn {
+  padding:10px 14px; background:var(--bg-card);
+  border:2px solid var(--border); border-radius:8px;
+  color:var(--text); font-size:16px; font-weight:600;
+  cursor:pointer; min-width:52px; text-align:center;
+  font-family:inherit; box-shadow:var(--shadow);
+}
+.seq-opt-btn:active { transform:scale(0.95); border-color:var(--primary); }
+.seq-opt-btn.used { opacity:0.3; pointer-events:none; }
+/* Weak review summary */
+.weak-review-summary { margin:16px; padding:16px; background:var(--bg-card); border-radius:14px; border:2px solid var(--orange); box-shadow:var(--shadow); }
+.weak-review-summary h3 { font-size:15px; color:var(--orange); margin:0 0 12px; font-weight:700; }
+.wr-item { display:flex; align-items:center; justify-content:space-between; padding:8px 10px; margin:4px 0; background:var(--bg); border-radius:8px; font-size:13px; }
+.wr-item .wr-front { font-weight:600; color:var(--text); flex:1; }
+.wr-item .wr-streak { color:var(--text-muted); font-size:12px; margin:0 8px; }
+.wr-remove { background:var(--success); color:#fff; border:none; padding:4px 10px; border-radius:6px; font-size:12px; cursor:pointer; font-family:inherit; }
+.wr-remove:active { transform:scale(0.95); }
+.wr-cleared { color:var(--success); font-size:14px; text-align:center; padding:12px; font-weight:600; }
+/* Browse cards in deck */
+.browse-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:8px; padding:0 16px; }
+.browse-item {
+  background:var(--bg-card); border-radius:10px;
+  padding:12px 10px; text-align:center;
+  cursor:pointer; transition:all 0.2s;
+  box-shadow:var(--shadow); position:relative;
+}
+.browse-item:active { transform:scale(0.97); }
+.browse-item .bi-front { font-size:14px; font-weight:700; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.browse-item .bi-back { font-size:11px; color:var(--text-secondary); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.browse-item.weak { border:2px solid var(--orange); }
+.browse-group-label { grid-column:1/-1; font-size:13px; color:var(--text-muted); padding:10px 0 4px; border-top:1px solid var(--border); margin-top:8px; font-weight:600; }
+.browse-group-label:first-child { border-top:none; margin-top:0; }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+(function(){
+'use strict';
+
+// ===== TOUCH HANDLER =====
+var touchHandled = false;
+function handleAction(fn) {
+  return {
+    ontouchstart: function() { touchHandled = true; },
+    ontouchend: function(e) {
+      e.preventDefault();
+      fn(e);
+      setTimeout(function(){ touchHandled = false; }, 300);
+    },
+    onclick: function(e) {
+      if (touchHandled) { touchHandled = false; return; }
+      fn(e);
+    }
+  };
+}
+function bindAction(el, fn) {
+  if (!el) return;
+  var h = handleAction(fn);
+  el.addEventListener('touchstart', h.ontouchstart, {passive:true});
+  el.addEventListener('touchend', h.ontouchend, {passive:false});
+  el.addEventListener('click', h.onclick);
+}
+
+// ===== i18n =====
+var i18n = {
+  en: {
+    appName:'FlashRecall',
+    home:'Home', study:'Study', stats:'Stats', settings:'Settings',
+    totalCards:'Total Cards', mastery:'Mastery', streak:'Streak',
+    createDeck:'Create Deck', deckName:'Deck Name', description:'Description',
+    addCards:'Add Cards', front:'Front', back:'Back', save:'Save', cancel:'Cancel',
+    delete:'Delete', edit:'Edit', studyBtn:'Study', browse:'Browse', cards:'cards',
+    noDecks:'No decks yet', noDecksDesc:'Create your first flashcard deck to get started!',
+    fromTemplate:'From Template', blankDeck:'Blank Deck',
+    engVocab:'English Vocabulary', jpHiragana:'Japanese Hiragana',
+    bioTerms:'Biology Terms', mathFormulas:'Math Formulas',
+    numberSystem:'Number System (00-99)', pokerCards:'Poker Card System', memoryPalace:'Memory Palace Loci',
+    bulkImport:'Bulk Import', bulkHint:'One card per line: front[Tab]back[Tab]category (optional)',
+    importBtn:'Import',
+    confirmDelete:'Delete Deck?', confirmDeleteMsg:'This action cannot be undone.',
+    confirmDeleteCard:'Delete Card?', confirmDeleteCardMsg:'Remove this card from the deck?',
+    yes:'Delete', no:'Cancel',
+    selectDeck:'Select a Deck', dueCards:'due', noCardsTitle:'All caught up!',
+    noCardsDesc:'No cards are due for review right now.',
+    confirmAnswer:'Confirm your answer...', sayInMind:'Say the answer in your mind...',
+    lockIn:'Lock in your answer...', sayComplete:'Say the complete answer.',
+    iveRecalled:"I've recalled, flip", iDontKnow:"I don't know",
+    reveal:'Flip', space:'Space',
+    remembered:'Remembered', vague:'Vague', dontKnow:"Don't know",
+    instant:'Instant', tookMoment:'Took a moment', tookWhile:'Took a while',
+    sessionComplete:'Session Complete!', cardsStudied:'Cards', timeSpent:'Time',
+    studyAgain:'Study Again', weakCards:'Weak Cards Only', goHome:'Go Home',
+    replayMissed:'Replay Missed', replayNewGroup:'New Group',
+    masteryDist:'Mastery Distribution', newCards:'New', hard:'Hard', medium:'Medium', easy:'Easy',
+    min:'min', sec:'s',
+    dueToday:'Due Today', totalStudied:'Studied', bestStreak:'Best Streak',
+    day:'day', days:'days', last7:'Last 7 Days', perDeck:'Per Deck',
+    noStats:'No study data yet', noStatsDesc:'Complete a study session to see your progress.',
+    language:'Language', theme:'Theme', auto:'Auto', light:'Light', dark:'Dark',
+    f1Delay:'F1 Countdown', f2Delay:'F2 Lock-in', seconds:'seconds',
+    phase:'Phase', phaseDesc:'Training phase level',
+    phase1:'Phase 1: Basic (single card)', phase2:'Phase 2: Intermediate',
+    phase3:'Phase 3: Multi-read (2 cards)', phase4:'Phase 4: Advanced (3 cards)',
+    exportData:'Export Data', importData:'Import Data', clearData:'Clear All Data',
+    howItWorks:'How It Works', about:'About',
+    clearConfirm:'Clear All Data?', clearConfirmMsg:'All decks, cards, and progress will be permanently deleted.',
+    clearYes:'Clear All', exported:'Data copied to clipboard!',
+    howStep1:'<strong>Create</strong> flashcard decks or use templates.',
+    howStep2:'<strong>Adaptive Friction</strong> makes you think harder for cards you know well.',
+    howStep3:'<strong>Blur-to-clear</strong> reveals answers gradually for better recall.',
+    howStep4:'<strong>Self-evaluate</strong> honestly. The app adapts to your performance.',
+    howStep5:'<strong>Spaced repetition</strong> schedules reviews at optimal intervals.',
+    version:'Version 2.0.0',
+    ob1sub:'Recall first. Then reveal.',
+    ob2title:'Not all flashcards are equal',
+    ob2desc:'FlashRecall uses 3 friction levels that adapt to your mastery.',
+    ob3title:'Answers blur to clarity',
+    ob3desc:'A magical reveal that reinforces your memory.',
+    ob3demo:'Answer',
+    ob4title:'Ready to begin?',
+    ob4desc:'Create your first deck or start with a template.',
+    obNext:'Next', obSkip:'Skip', obStart:'Get Started',
+    obF0:'Easy', obF0d:'Quick flip', obF1:'Medium', obF1d:'3s think', obF2:'Hard', obF2d:'Must recall',
+    editDeck:'Edit Deck', editCard:'Edit Card', addCard:'Add Card',
+    noCardsInDeck:'No cards in this deck', noCardsInDeckDesc:'Add cards to start studying!',
+    deckEditor:'Deck Editor', cardCount:'card(s)',
+    allDecks:'All Decks',
+    lastStudied:'Last studied', never:'Never', today:'today', daysAgo:'d ago',
+    importSuccess:'Data imported successfully!',
+    importError:'Import failed. Invalid data format.',
+    pasteJson:'Paste JSON data here',
+    categories:'Categories', allCategories:'All', selectCategories:'Select categories to study',
+    selectAll:'Select All', deselectAll:'Deselect All', startStudy:'Start Study',
+    newCategory:'New Category', category:'Category',
+    proTrial:'Pro Trial', proBadge:'Pro', daysLeft:'days left',
+    upgradePro:'Upgrade to Pro', proFeature:'Pro Feature',
+    proFeatureDesc:'Unlock all Pro features permanently for the best experience.',
+    unlockPro:'Unlock Pro - $0.99', notNow:'Not now',
+    proActivated:'Pro trial activated! All features unlocked for 30 days.',
+    proExpired:'Your Pro trial has ended', proPurchased:'Pro Unlocked',
+    trialBanner:'Pro Trial',
+    // Modes
+    selectMode:'Select Mode', modeSettings:'Mode Settings',
+    modeRandom:'Random Flash', modeRandomDesc:'Front to back, random cards',
+    modeReverse:'Reverse Flash', modeReverseDesc:'Back to front, guess the prompt',
+    modeConfusable:'Confusable Pairs', modeConfusableDesc:'Similar pairs trained together',
+    modeSprint:'Sprint Challenge', modeSprintDesc:'Time-limited speed test',
+    modeWeak:'Weak Review', modeWeakDesc:'Review only weak items',
+    modeTodayWeak:'Today\'s Weak', modeTodayWeakDesc:'Items added today',
+    modeMulti:'Multi-Read', modeMultiDesc:'Show 2-3 cards at once',
+    modeSequence:'Sequence Memory', modeSequenceDesc:'Memorize then recall in order',
+    cardCount2:'Card count', allowRepeat:'Allow repeats',
+    selectRange:'Select card range', startTraining:'Start Training',
+    noWeakItems:'No weak items', noConfusable:'No confusable pairs for this deck',
+    multiLocked:'Unlocked at Phase 3+',
+    allPracticedToday:'All cards practiced today! Resets tomorrow.',
+    clearWeak:'Clear All Weak Items', clearWeakConfirm:'Remove all weak items for this deck?',
+    weakCount:'Weak',
+    // Sequence
+    seqMemorize:'Memorize', seqRecall:'Recall', seqReady:'READY',
+    // Browse
+    browseAll:'Browse All Cards',
+    // Weak
+    todayWeakCount:'new today',
+    weakGraduate:'3 correct days to graduate',
+    removeFromWeak:'Not weak',
+    weakSummary:'Weak Items Summary',
+  },
+  zh: {
+    appName:'FlashRecall',
+    home:'首页', study:'学习', stats:'统计', settings:'设置',
+    totalCards:'总卡片', mastery:'掌握度', streak:'连续天数',
+    createDeck:'创建卡组', deckName:'卡组名称', description:'描述',
+    addCards:'添加卡片', front:'正面', back:'背面', save:'保存', cancel:'取消',
+    delete:'删除', edit:'编辑', studyBtn:'学习', browse:'浏览', cards:'张卡片',
+    noDecks:'还没有卡组', noDecksDesc:'创建你的第一个闪卡组开始学习吧！',
+    fromTemplate:'从模板创建', blankDeck:'空白卡组',
+    engVocab:'英语词汇', jpHiragana:'日语平假名',
+    bioTerms:'生物术语', mathFormulas:'数学公式',
+    numberSystem:'数字编码系统 (00-99)', pokerCards:'扑克牌编码系统', memoryPalace:'记忆宫殿地点桩',
+    bulkImport:'批量导入', bulkHint:'每行一张卡片：正面[Tab]背面[Tab]分类（可选）',
+    importBtn:'导入',
+    confirmDelete:'删除卡组？', confirmDeleteMsg:'此操作无法撤销。',
+    confirmDeleteCard:'删除卡片？', confirmDeleteCardMsg:'确定从卡组中移除此卡片？',
+    yes:'删除', no:'取消',
+    selectDeck:'选择卡组', dueCards:'待学', noCardsTitle:'全部完成！',
+    noCardsDesc:'目前没有需要复习的卡片。',
+    confirmAnswer:'确认你的答案...', sayInMind:'在心里说出答案...',
+    lockIn:'锁定你的答案...', sayComplete:'说出完整的答案。',
+    iveRecalled:'我想起来了，翻牌', iDontKnow:'我不知道',
+    reveal:'翻牌', space:'空格',
+    remembered:'记住了', vague:'模糊', dontKnow:'不知道',
+    instant:'秒答', tookMoment:'想了一会', tookWhile:'想了很久',
+    sessionComplete:'学习完成！', cardsStudied:'卡片数', timeSpent:'用时',
+    studyAgain:'再学一次（同组）', weakCards:'只学薄弱卡片', goHome:'返回首页',
+    replayMissed:'卡住的再来一轮', replayNewGroup:'再来一轮（新组）',
+    masteryDist:'掌握度分布', newCards:'新卡', hard:'困难', medium:'中等', easy:'简单',
+    min:'分', sec:'秒',
+    dueToday:'今日待学', totalStudied:'已学习', bestStreak:'最佳连续',
+    day:'天', days:'天', last7:'最近7天', perDeck:'各卡组',
+    noStats:'暂无学习数据', noStatsDesc:'完成一次学习后即可查看进度。',
+    language:'语言', theme:'主题', auto:'自动', light:'浅色', dark:'深色',
+    f1Delay:'F1 倒计时', f2Delay:'F2 锁定时间', seconds:'秒',
+    phase:'阶段', phaseDesc:'训练阶段等级',
+    phase1:'阶段 1：基础（单卡训练）', phase2:'阶段 2：中级',
+    phase3:'阶段 3：双卡连读', phase4:'阶段 4：三卡连读',
+    exportData:'导出数据', importData:'导入数据', clearData:'清除所有数据',
+    howItWorks:'使用方法', about:'关于',
+    clearConfirm:'清除所有数据？', clearConfirmMsg:'所有卡组、卡片和进度将被永久删除。',
+    clearYes:'全部清除', exported:'数据已复制到剪贴板！',
+    howStep1:'<strong>创建</strong>闪卡组或使用模板。',
+    howStep2:'<strong>自适应阻力</strong>让你对掌握的卡片思考更深入。',
+    howStep3:'<strong>模糊到清晰</strong>的揭示方式增强记忆效果。',
+    howStep4:'<strong>自我评估</strong>，诚实作答，应用会适应你的表现。',
+    howStep5:'<strong>间隔重复</strong>在最佳时间安排复习。',
+    version:'版本 2.0.0',
+    ob1sub:'先回忆，再揭晓。',
+    ob2title:'不是所有闪卡都一样',
+    ob2desc:'FlashRecall 使用3种阻力等级，根据你的掌握度自动适应。',
+    ob3title:'答案从模糊变清晰',
+    ob3desc:'神奇的揭示效果，强化你的记忆。',
+    ob3demo:'答案',
+    ob4title:'准备开始？',
+    ob4desc:'创建你的第一个卡组或从模板开始。',
+    obNext:'下一步', obSkip:'跳过', obStart:'开始使用',
+    obF0:'简单', obF0d:'快速翻转', obF1:'中等', obF1d:'3秒思考', obF2:'困难', obF2d:'必须回忆',
+    editDeck:'编辑卡组', editCard:'编辑卡片', addCard:'添加卡片',
+    noCardsInDeck:'此卡组没有卡片', noCardsInDeckDesc:'添加卡片开始学习吧！',
+    deckEditor:'卡组编辑器', cardCount:'张',
+    allDecks:'所有卡组',
+    lastStudied:'上次学习', never:'从未', today:'今天', daysAgo:'天前',
+    importSuccess:'数据导入成功！',
+    importError:'导入失败，数据格式无效。',
+    pasteJson:'在此粘贴 JSON 数据',
+    categories:'分类', allCategories:'全部', selectCategories:'选择要学习的分类',
+    selectAll:'全选', deselectAll:'取消全选', startStudy:'开始学习',
+    newCategory:'新分类', category:'分类',
+    proTrial:'Pro 试用', proBadge:'Pro', daysLeft:'天剩余',
+    upgradePro:'升级 Pro', proFeature:'Pro 功能',
+    proFeatureDesc:'永久解锁所有 Pro 功能，获得最佳体验。',
+    unlockPro:'解锁 Pro - $0.99', notNow:'暂时不用',
+    proActivated:'Pro 试用已激活！所有功能免费体验 30 天。',
+    proExpired:'你的 Pro 试用已结束', proPurchased:'Pro 已解锁',
+    trialBanner:'Pro 试用中',
+    selectMode:'选择模式', modeSettings:'模式设置',
+    modeRandom:'随机闪卡', modeRandomDesc:'正面到背面，随机抽卡',
+    modeReverse:'反向闪卡', modeReverseDesc:'背面到正面，猜正面',
+    modeConfusable:'易混淆对', modeConfusableDesc:'相似卡片交替训练',
+    modeSprint:'冲刺挑战', modeSprintDesc:'限时速度测试',
+    modeWeak:'弱项复习', modeWeakDesc:'只复习薄弱卡片',
+    modeTodayWeak:'今日弱项', modeTodayWeakDesc:'今天新增的弱项',
+    modeMulti:'多卡连读', modeMultiDesc:'同时显示2-3张卡片',
+    modeSequence:'顺序记忆', modeSequenceDesc:'记忆后按顺序回忆',
+    cardCount2:'练习数量', allowRepeat:'允许重复',
+    selectRange:'选择卡片范围', startTraining:'开始训练',
+    noWeakItems:'没有弱项', noConfusable:'此卡组没有混淆对',
+    multiLocked:'Phase 3+ 解锁',
+    allPracticedToday:'今天所有卡片已练完！明天重置。',
+    clearWeak:'清空所有弱项', clearWeakConfirm:'确定清空此卡组的弱项？',
+    weakCount:'弱项',
+    seqMemorize:'记忆阶段', seqRecall:'回忆阶段', seqReady:'准备好了',
+    browseAll:'浏览全部卡片',
+    todayWeakCount:'今日新增',
+    weakGraduate:'连续3天正确可毕业',
+    removeFromWeak:'不再是弱项',
+    weakSummary:'弱项总结',
+  }
+};
+
+// ===== DATA =====
+var defaultData = {
+  settings: { lang:'en', theme:'auto', f1Delay:3, f2Delay:1.5, onboarded:false, proUnlocked:false, trialStartDate:null, phase:1 },
+  decks: [],
+  weak: {},
+  stats: { studyDays:[], streak:{current:0, best:0, lastDate:null} },
+  practiced: {},
+  modeSettings: {}
+};
+
+function loadData() {
+  try {
+    var d = JSON.parse(localStorage.getItem('flashrecall_data'));
+    if (d && d.settings) {
+      // Migrate
+      if (!d.weak) d.weak = {};
+      if (!d.practiced) d.practiced = {};
+      if (!d.modeSettings) d.modeSettings = {};
+      if (d.settings.phase === undefined) d.settings.phase = 1;
+      if (!d.stats.streak) d.stats.streak = {current:0, best:0, lastDate:null};
+      if (d.stats.streak.lastDate === undefined) d.stats.streak.lastDate = null;
+      return d;
+    }
+  } catch(e) {}
+  return JSON.parse(JSON.stringify(defaultData));
+}
+
+function saveData() {
+  localStorage.setItem('flashrecall_data', JSON.stringify(appData));
+}
+
+var appData = loadData();
+
+// Migrate old settings
+if (appData.settings.proUnlocked === undefined) appData.settings.proUnlocked = false;
+if (appData.settings.trialStartDate === undefined) appData.settings.trialStartDate = null;
+
+// ===== PRO / TRIAL SYSTEM =====
+var proPromptedThisSession = {};
+function isProActive() {
+  if (appData.settings.proUnlocked) return true;
+  if (!appData.settings.trialStartDate) return false;
+  var start = new Date(appData.settings.trialStartDate);
+  var now = new Date();
+  var days = Math.floor((now - start) / 86400000);
+  return days < 30;
+}
+function getTrialDaysLeft() {
+  if (appData.settings.proUnlocked) return -1;
+  if (!appData.settings.trialStartDate) return 7;
+  var start = new Date(appData.settings.trialStartDate);
+  var now = new Date();
+  return Math.max(0, 30 - Math.floor((now - start) / 86400000));
+}
+function showProModal(featureKey) {
+  if (proPromptedThisSession[featureKey]) return;
+  proPromptedThisSession[featureKey] = true;
+  var overlay = document.createElement('div');
+  overlay.className = 'confirm-overlay';
+  overlay.id = 'proModalOverlay';
+  var box = '<div class="confirm-box" style="max-width:340px">';
+  box += '<div style="font-size:40px;margin-bottom:12px">&#10024;</div>';
+  box += '<div class="confirm-title">' + t('proFeature') + '</div>';
+  box += '<div class="confirm-msg">' + t('proFeatureDesc') + '</div>';
+  box += '<div class="confirm-btns" style="flex-direction:column;gap:8px">';
+  box += '<button class="btn btn-primary btn-full" id="proUnlockBtn">' + t('unlockPro') + '</button>';
+  box += '<button class="btn btn-secondary btn-full" id="proNotNowBtn">' + t('notNow') + '</button>';
+  box += '</div></div>';
+  overlay.innerHTML = box;
+  document.body.appendChild(overlay);
+  requestAnimationFrame(function(){ overlay.classList.add('show'); });
+  var closeProModal = function() {
+    overlay.classList.remove('show');
+    setTimeout(function(){ if(overlay.parentNode) overlay.parentNode.removeChild(overlay); }, 200);
+  };
+  bindAction(document.getElementById('proUnlockBtn'), function(){
+    appData.settings.proUnlocked = true; saveData(); closeProModal(); render();
+  });
+  bindAction(document.getElementById('proNotNowBtn'), function(){ closeProModal(); });
+  bindAction(overlay, function(e){ var tgt = e.target || e.srcElement; if(tgt === overlay) closeProModal(); });
+}
+
+// ===== LANG / UTILS =====
+function detectLang() {
+  var nav = navigator.language || navigator.userLanguage || 'en';
+  return nav.startsWith('zh') ? 'zh' : 'en';
+}
+if (!appData.settings.onboarded) appData.settings.lang = detectLang();
+
+function t(key) { return (i18n[appData.settings.lang] || i18n.en)[key] || i18n.en[key] || key; }
+function genId() { return Date.now().toString(36) + Math.random().toString(36).substr(2,5); }
+function todayStr() { return new Date().toISOString().split('T')[0]; }
+function daysBetween(d1, d2) { return Math.floor((new Date(d2) - new Date(d1)) / 86400000); }
+function formatTime(sec) {
+  var m = Math.floor(sec / 60), s = sec % 60;
+  if (m > 0) return m + t('min') + ' ' + s + t('sec');
+  return s + t('sec');
+}
+function escHtml(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function escAttr(s) { return s.replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function shuffle(a) { var b=a.slice(); for(var i=b.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=b[i];b[i]=b[j];b[j]=tmp;} return b; }
+function pickRandom(a,n) { return shuffle(a).slice(0,Math.min(n,a.length)); }
+function pickWithRepeat(a,n) { if(!a.length) return []; var r=[]; for(var i=0;i<n;i++) r.push(a[Math.floor(Math.random()*a.length)]); return r; }
+function pickCodes(a,n,rep) { return rep ? pickWithRepeat(a,n) : pickRandom(a,n); }
+
+// ===== DECK HELPERS =====
+function getMasteryPct(deck) {
+  if (!deck.cards.length) return 0;
+  var total = 0; deck.cards.forEach(function(c){ total += c.mastery; });
+  return Math.round((total / (deck.cards.length * 3)) * 100);
+}
+function getDueCards(deck) {
+  var td = todayStr();
+  return deck.cards.filter(function(c) { return !c.nextReview || c.nextReview <= td; });
+}
+function getTotalCards() { var n=0; appData.decks.forEach(function(d){ n+=d.cards.length; }); return n; }
+function getTotalMastery() {
+  var total=0,max=0;
+  appData.decks.forEach(function(d){ d.cards.forEach(function(c){ total+=c.mastery; max+=3; }); });
+  return max===0 ? 0 : Math.round((total/max)*100);
+}
+function getTotalDue() { var n=0; appData.decks.forEach(function(d){ n+=getDueCards(d).length; }); return n; }
+
+// ===== WEAK ITEM SYSTEM =====
+function getWeakForDeck(deckId) { return appData.weak[deckId] || {}; }
+function addWeakItem(deckId, cardId) {
+  if (!appData.weak[deckId]) appData.weak[deckId] = {};
+  var w = appData.weak[deckId];
+  if (!w[cardId]) w[cardId] = { streak:0, addedDate:todayStr(), lc:null };
+  else { w[cardId].streak = 0; if (!w[cardId].addedDate) w[cardId].addedDate = todayStr(); }
+  saveData();
+}
+function markWeakCorrect(deckId, cardId) {
+  var w = appData.weak[deckId]; if (!w || !w[cardId]) return;
+  var td = todayStr();
+  if ((w[cardId].lc||'') !== td) { w[cardId].streak = (w[cardId].streak||0)+1; w[cardId].lc = td; }
+  if (w[cardId].streak >= 3) delete w[cardId];
+  saveData();
+}
+function removeWeakItem(deckId, cardId) {
+  if (appData.weak[deckId] && appData.weak[deckId][cardId]) {
+    delete appData.weak[deckId][cardId]; saveData();
+  }
+}
+function getWeakCount(deckId) { return Object.keys(getWeakForDeck(deckId)).length; }
+function getTodayWeakCount(deckId) {
+  var w = getWeakForDeck(deckId), td = todayStr(), n=0;
+  for (var k in w) { if (w[k].addedDate === td) n++; }
+  return n;
+}
+
+// ===== PRACTICED TODAY =====
+function getPracticedToday(deckId) {
+  var td = todayStr();
+  if (!appData.practiced[deckId] || appData.practiced[deckId].date !== td) {
+    appData.practiced[deckId] = { date:td, cardIds:[] };
+  }
+  return appData.practiced[deckId].cardIds;
+}
+function recordPracticed(deckId, cardIds) {
+  var p = getPracticedToday(deckId);
+  cardIds.forEach(function(id){ if (p.indexOf(id) === -1) p.push(id); });
+  saveData();
+}
+
+// ===== STREAK =====
+function updateStreak() {
+  var td = todayStr();
+  var days = appData.stats.studyDays;
+  if (days.indexOf(td) === -1) { days.push(td); days.sort(); }
+  var streak = 0, d = new Date();
+  for (var i=0; i<365; i++) {
+    var ds = d.toISOString().split('T')[0];
+    if (days.indexOf(ds) >= 0) { streak++; d.setDate(d.getDate()-1); }
+    else break;
+  }
+  appData.stats.streak.current = streak;
+  appData.stats.streak.lastDate = td;
+  if (streak > appData.stats.streak.best) appData.stats.streak.best = streak;
+  saveData();
+}
+
+// ===== THEME =====
+function applyTheme() {
+  var th = appData.settings.theme;
+  if (!isProActive() && th !== 'light') th = 'light';
+  if (th === 'auto') {
+    document.documentElement.setAttribute('data-theme', window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  } else {
+    document.documentElement.setAttribute('data-theme', th);
+  }
+}
+applyTheme();
+
+// ===== CONFUSABLE PAIRS =====
+function getConfusablePairs(deck) {
+  var cards = deck.cards;
+  if (cards.length < 2) return [];
+  // Group by category
+  var cats = {};
+  cards.forEach(function(c) {
+    var cat = c.category || '__none__';
+    if (!cats[cat]) cats[cat] = [];
+    cats[cat].push(c);
+  });
+  var pairs = [];
+  for (var cat in cats) {
+    var group = cats[cat];
+    for (var i=0; i<group.length; i++) {
+      for (var j=i+1; j<group.length; j++) {
+        pairs.push([group[i], group[j]]);
+      }
+    }
+  }
+  // Also check for number mirror pairs (front is 2-digit number)
+  var numCards = {};
+  cards.forEach(function(c) { if (/^\d{2}$/.test(c.front)) numCards[c.front] = c; });
+  for (var f in numCards) {
+    var mirror = f[1] + f[0];
+    if (mirror !== f && numCards[mirror]) {
+      var exists = pairs.some(function(p){ return (p[0].id===numCards[f].id && p[1].id===numCards[mirror].id) || (p[1].id===numCards[f].id && p[0].id===numCards[mirror].id); });
+      if (!exists) pairs.push([numCards[f], numCards[mirror]]);
+    }
+  }
+  return pairs;
+}
+
+// ===== TEMPLATES =====
+var templates = {
+  engVocab: function() {
+    return {
+      name: i18n.en.engVocab,
+      description: 'Common English vocabulary words',
+      cards: [
+        {f:'Ephemeral',b:'Lasting for a very short time'},
+        {f:'Ubiquitous',b:'Present, appearing, or found everywhere'},
+        {f:'Pragmatic',b:'Dealing with things sensibly and realistically'},
+        {f:'Eloquent',b:'Fluent or persuasive in speaking or writing'},
+        {f:'Resilient',b:'Able to recover quickly from difficulties'},
+        {f:'Ambiguous',b:'Open to more than one interpretation'},
+        {f:'Diligent',b:'Having or showing care in one\'s work'},
+        {f:'Benevolent',b:'Well-meaning and kindly'},
+        {f:'Candid',b:'Truthful and straightforward; frank'},
+        {f:'Meticulous',b:'Showing great attention to detail'},
+      ]
+    };
+  },
+  jpHiragana: function() {
+    return {
+      name: i18n.en.jpHiragana, description: 'Basic Japanese Hiragana characters',
+      cards: [
+        {f:'あ',b:'a'},{f:'い',b:'i'},{f:'う',b:'u'},{f:'え',b:'e'},{f:'お',b:'o'},
+        {f:'か',b:'ka'},{f:'き',b:'ki'},{f:'く',b:'ku'},{f:'け',b:'ke'},{f:'こ',b:'ko'},
+        {f:'さ',b:'sa'},{f:'し',b:'shi'},{f:'す',b:'su'},{f:'せ',b:'se'},{f:'そ',b:'so'},
+      ]
+    };
+  },
+  bioTerms: function() {
+    return {
+      name: i18n.en.bioTerms, description: 'Essential biology terminology',
+      cards: [
+        {f:'Mitochondria',b:'Powerhouse of the cell; produces ATP'},
+        {f:'Photosynthesis',b:'Process of converting light energy to chemical energy'},
+        {f:'DNA',b:'Deoxyribonucleic acid; carries genetic information'},
+        {f:'Osmosis',b:'Movement of water through a semipermeable membrane'},
+        {f:'Enzyme',b:'Biological catalyst that speeds up reactions'},
+        {f:'Mitosis',b:'Cell division producing two identical daughter cells'},
+        {f:'Ribosome',b:'Organelle responsible for protein synthesis'},
+        {f:'Nucleus',b:'Control center of the cell; contains DNA'},
+        {f:'Chromosome',b:'Thread-like structure of DNA and protein'},
+        {f:'Homeostasis',b:'Maintenance of stable internal conditions'},
+      ]
+    };
+  },
+  mathFormulas: function() {
+    return {
+      name: i18n.en.mathFormulas, description: 'Essential math formulas',
+      cards: [
+        {f:'Area of Circle',b:'A = \u03C0r\u00B2'},
+        {f:'Pythagorean Theorem',b:'a\u00B2 + b\u00B2 = c\u00B2'},
+        {f:'Quadratic Formula',b:'x = (-b \u00B1 \u221A(b\u00B2-4ac)) / 2a'},
+        {f:'Slope Formula',b:'m = (y\u2082 - y\u2081) / (x\u2082 - x\u2081)'},
+        {f:'Distance Formula',b:'d = \u221A((x\u2082-x\u2081)\u00B2 + (y\u2082-y\u2081)\u00B2)'},
+        {f:'Area of Triangle',b:'A = \u00BDbh'},
+        {f:'Circumference',b:'C = 2\u03C0r'},
+        {f:'Volume of Sphere',b:'V = (4/3)\u03C0r\u00B3'},
+        {f:'sin\u00B2\u03B8 + cos\u00B2\u03B8',b:'= 1'},
+        {f:'(a+b)\u00B2',b:'= a\u00B2 + 2ab + b\u00B2'},
+      ]
+    };
+  },
+  numberSystem: function() {
+    return {
+      name: t('numberSystem'),
+      description: 'Major System / Number-Person encoding (00-99). Replace with your own images!',
+      cards: (function(){
+        var nums = [
+          ['00','Hero (Superman)'],['01','Candle (thin, tall)'],['02','Swan (shape of 2)'],['03','Butterfly (wings)'],['04','Sailboat (shape of 4)'],
+          ['05','Hook (shape of 5)'],['06','Elephant (trunk like 6)'],['07','Boomerang (shape of 7)'],['08','Snowman (two circles)'],['09','Balloon (shape of 9)'],
+          ['10','Bat & Ball'],['11','Chopsticks (two lines)'],['12','Baby (12 months)'],['13','Black Cat (unlucky 13)'],['14','Ring (14k gold)'],
+          ['15','Paycheck (15th)'],['16','Candle on Cake (sweet 16)'],['17','Magazine'],['18','Voting Booth (age 18)'],['19','Golf Club (19th hole)'],
+          ['20','Fox (20/20 vision)'],['21','Blackjack Cards'],['22','Ducks (two ducks)'],['23','Jordan (jersey #23)'],['24','Kobe Bryant (#24)'],
+          ['25','Christmas (Dec 25)'],['26','Marathon (26 miles)'],['27','Dice (lucky)'],['28','Bicycle (28-inch)'],['29','Leap Year (Feb 29)'],
+          ['30','Dirty Thirty'],['31','Ice Cream (31 flavors)'],['32','Teeth (32 teeth)'],['33','Rolling Dice (double 3)'],['34','Baseball Bat'],
+          ['35','Speed Limit (35 mph)'],['36','Roulette (36 numbers)'],['37','Body Temp (37C)'],['38','Revolver (.38)'],['39','Steps (39 steps)'],
+          ['40','Ali Baba (40 thieves)'],['41','Calculator'],['42','Answer to Everything'],['43','Race Car (NASCAR 43)'],['44','Obama (44th pres)'],
+          ['45','Record (45 rpm)'],['46','Biden (46th pres)'],['47','AK-47 (rifle)'],['48','Clock (48 hours)'],['49','Gold Rush (1849)'],
+          ['50','Dollar Bill ($50)'],['51','Area 51 (alien)'],['52','Deck of Cards (52)'],['53','Herbie (Love Bug 53)'],['54','Studio 54 (disco)'],
+          ['55','Speed Limit (55 mph)'],['56','Ketchup (Heinz)'],['57','Heinz 57'],['58','Snowflake'],['59','Sunset (5 to 9)'],
+          ['60','Diamond (60th anniv)'],['61','Highway 61 (guitar)'],['62','Marilyn Monroe'],['63','Rubik Cube (6x3)'],['64','Chessboard (64 sq)'],
+          ['65','Retirement (age 65)'],['66','Route 66 (highway)'],['67','Summer of Love'],['68','Peace Sign (1968)'],['69','Yin Yang'],
+          ['70','Vinyl Record (70s)'],['71','VW Bus'],['72','Virgin'],['73','Sheldon (best number)'],['74','Tiger (1974)'],
+          ['75','Diamond Jubilee'],['76','Trombone (76)'],['77','Slot Machine (lucky)'],['78','Vinyl LP (78 rpm)'],['79','Gold (Au, #79)'],
+          ['80','Pac-Man (1980)'],['81','Calculator (flip 18)'],['82','Thriller (1982)'],['83','Star Wars (Return 83)'],['84','Orwell (1984)'],
+          ['85','Nintendo (NES 1985)'],['86','Chernobyl (1986)'],['87','Rick Roll'],['88','Piano Keys (88)'],['89','Berlin Wall (1989)'],
+          ['90','Right Angle (90)'],['91','Emergency (911)'],['92','Columbus (1492)'],['93','Airplane (Flight 93)'],['94','World Cup (1994)'],
+          ['95','Windows 95'],['96','Space Jam (1996)'],['97','Harry Potter (97)'],['98','Almost 100'],['99','Wayne Gretzky (#99)'],
+        ];
+        return nums.map(function(n){ var cat = n[0][0]+'0-'+n[0][0]+'9'; return {f:n[0],b:n[1],cat:cat}; });
+      })()
+    };
+  },
+  pokerCards: function() {
+    var suits = [
+      {s:'Spades',sym:'\u2660',cards:['A','2','3','4','5','6','7','8','9','10','J','Q','K']},
+      {s:'Hearts',sym:'\u2665',cards:['A','2','3','4','5','6','7','8','9','10','J','Q','K']},
+      {s:'Clubs',sym:'\u2663',cards:['A','2','3','4','5','6','7','8','9','10','J','Q','K']},
+      {s:'Diamonds',sym:'\u2666',cards:['A','2','3','4','5','6','7','8','9','10','J','Q','K']}
+    ];
+    var people = {
+      'Spades':['James Bond','Ninja','Darth Vader','Batman','Zorro','Sherlock','Jack Sparrow','Spider-Man','Neo','John Wick','Joker','Black Widow','Darth Maul'],
+      'Hearts':['Romeo','Cupid','Snow White','Rose','Marilyn Monroe','Taylor Swift','Cinderella','Wonder Woman','Mona Lisa','Cleopatra','Prince Charming','Queen of Hearts','King Arthur'],
+      'Clubs':['Tiger Woods','Muhammad Ali','LeBron James','Messi','Serena Williams','Usain Bolt','Michael Phelps','Tom Brady','Roger Federer','Mike Tyson','Bruce Lee','Simone Biles','Arnold'],
+      'Diamonds':['Bill Gates','Elon Musk','Steve Jobs','Warren Buffett','Jeff Bezos','Zuckerberg','Einstein','Da Vinci','Nikola Tesla','Marie Curie','Hawking','Oprah','Trump']
+    };
+    var cards = [];
+    suits.forEach(function(suit){
+      suit.cards.forEach(function(rank, idx){
+        cards.push({f:suit.sym+rank, b:rank+' of '+suit.s+' - '+people[suit.s][idx], cat:suit.sym+' '+suit.s});
+      });
+    });
+    cards.push({f:'Big Joker',b:'Big Joker - Thanos (power)',cat:'Jokers'});
+    cards.push({f:'Small Joker',b:'Small Joker - Loki (trickster)',cat:'Jokers'});
+    return { name: t('pokerCards'), description:'Playing card mnemonics', cards: cards };
+  },
+  memoryPalace: function() {
+    return {
+      name: t('memoryPalace'),
+      description:'Memory Palace / Method of Loci - 25 loci stations',
+      cards: [
+        {f:'Locus 1',b:'Front Door - entrance, doorbell, welcome mat',cat:'Entrance & Living Room'},
+        {f:'Locus 2',b:'Shoe Rack - shoes lined up, umbrella stand',cat:'Entrance & Living Room'},
+        {f:'Locus 3',b:'Hallway Mirror - reflection, coat hooks',cat:'Entrance & Living Room'},
+        {f:'Locus 4',b:'Living Room Couch - soft cushions, TV remote',cat:'Entrance & Living Room'},
+        {f:'Locus 5',b:'Coffee Table - magazines, cup rings',cat:'Entrance & Living Room'},
+        {f:'Locus 6',b:'TV Stand - screen glowing, game console',cat:'Living Room & Dining'},
+        {f:'Locus 7',b:'Bookshelf - rows of books, photo frames',cat:'Living Room & Dining'},
+        {f:'Locus 8',b:'Window Sill - sunlight, potted plant',cat:'Living Room & Dining'},
+        {f:'Locus 9',b:'Dining Table - plates, centerpiece',cat:'Living Room & Dining'},
+        {f:'Locus 10',b:'Kitchen Counter - cutting board, knife block',cat:'Living Room & Dining'},
+        {f:'Locus 11',b:'Refrigerator - cold air, magnets, food',cat:'Kitchen'},
+        {f:'Locus 12',b:'Stove/Oven - flames, pots bubbling',cat:'Kitchen'},
+        {f:'Locus 13',b:'Kitchen Sink - running water, soap bubbles',cat:'Kitchen'},
+        {f:'Locus 14',b:'Staircase - banister, creaky steps',cat:'Upstairs'},
+        {f:'Locus 15',b:'Bedroom Bed - pillows, blanket, alarm clock',cat:'Upstairs'},
+        {f:'Locus 16',b:'Wardrobe - clothes hanging, mirror inside',cat:'Upstairs'},
+        {f:'Locus 17',b:'Desk - laptop, lamp, notebooks',cat:'Upstairs'},
+        {f:'Locus 18',b:'Bathroom Sink - toothbrush, mirror, faucet',cat:'Bathroom'},
+        {f:'Locus 19',b:'Shower - steam, glass door, tiles',cat:'Bathroom'},
+        {f:'Locus 20',b:'Toilet - porcelain, magazine rack',cat:'Bathroom'},
+        {f:'Locus 21',b:'Backyard Door - sliding glass, garden view',cat:'Backyard & Garage'},
+        {f:'Locus 22',b:'Garden Bench - wooden, under a tree',cat:'Backyard & Garage'},
+        {f:'Locus 23',b:'Flower Bed - roses, tulips, soil',cat:'Backyard & Garage'},
+        {f:'Locus 24',b:'Garage - car, toolbox, bicycle',cat:'Backyard & Garage'},
+        {f:'Locus 25',b:'Mailbox - end of driveway, letters inside',cat:'Backyard & Garage'},
+      ]
+    };
+  }
+};
+
+function createDeckFromTemplate(tmpl) {
+  var data = templates[tmpl]();
+  var deck = {
+    id:genId(), name:data.name, description:data.description,
+    createdAt: new Date().toISOString(),
+    cards: data.cards.map(function(c) {
+      return { id:genId(), front:c.f, back:c.b, category:c.cat||'',
+        mastery:0, successStreak:0, failStreak:0,
+        firstSeen:true, lastReview:null, nextReview:null, revealTooFast:false };
+    })
+  };
+  appData.decks.push(deck);
+  saveData();
+  return deck;
+}
+
+// ===== NAV ICONS =====
+var navIcons = {
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+  study:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
+  stats:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+  settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.32 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>'
+};
+
+// ===== RENDER ENGINE =====
+var app = document.getElementById('app');
+var currentPage = 'home';
+var currentModal = null;
+var studyState = null;
+
+function render() {
+  applyTheme();
+  if (!appData.settings.onboarded) { renderOnboarding(); return; }
+  var html = '';
+  html += renderHeader();
+  html += '<div class="page active" id="pageContent">';
+  if (currentPage === 'home') html += renderHome();
+  else if (currentPage === 'study') html += renderStudy();
+  else if (currentPage === 'stats') html += renderStats();
+  else if (currentPage === 'settings') html += renderSettings();
+  html += '</div>';
+  if (!(currentPage === 'study' && studyState && (studyState.active || studyState.categorySelect || studyState.modeSelect || studyState.modeConfig || studyState.browseMode || studyState.seqMemorize || studyState.seqRecall))) {
+    html += renderNav();
+  }
+  app.innerHTML = html;
+  bindEvents();
+  if (currentModal) openModal(currentModal.type, currentModal.data);
+}
+
+function renderHeader() {
+  var title = t('appName');
+  var leftBtns = '';
+  var rightBtns = '';
+  if (studyState) {
+    if (studyState.active) {
+      leftBtns = '<button class="header-btn" id="studyBack">&larr;</button>';
+      title = studyState.deck ? studyState.deck.name : t('study');
+    } else if (studyState.categorySelect || studyState.modeSelect || studyState.modeConfig || studyState.browseMode) {
+      leftBtns = '<button class="header-btn" id="studyBack">&larr;</button>';
+      if (studyState.browseMode) title = t('browseAll');
+      else if (studyState.modeConfig) title = t('modeSettings');
+      else if (studyState.modeSelect) title = t('selectMode');
+      else title = t('selectCategories');
+    } else if (studyState.deckEdit) {
+      leftBtns = '<button class="header-btn" id="deckEditBack">&larr;</button>';
+      title = t('deckEditor');
+    } else if (studyState.seqMemorize) {
+      leftBtns = '<button class="header-btn" id="studyBack">&larr;</button>';
+      title = t('seqMemorize');
+    } else if (studyState.seqRecall) {
+      leftBtns = '<button class="header-btn" id="studyBack">&larr;</button>';
+      title = t('seqRecall');
+    }
+  }
+  return '<div class="header"><div class="header-left">'+leftBtns+'<div class="header-title">'+title+'</div></div><div class="header-right">'+rightBtns+'</div></div>';
+}
+
+function renderNav() {
+  var items=['home','study','stats','settings'];
+  var html='<div class="bottom-nav">';
+  items.forEach(function(item){
+    html+='<button class="nav-item'+(currentPage===item?' active':'')+'" data-nav="'+item+'">'+navIcons[item]+'<span class="nav-label">'+t(item)+'</span></button>';
+  });
+  return html+'</div>';
+}
+
+// ===== HOME PAGE =====
+function renderHome() {
+  var html='<div class="content">';
+  html+='<div class="stat-grid">';
+  html+='<div class="stat-box"><div class="stat-val">'+getTotalCards()+'</div><div class="stat-label">'+t('totalCards')+'</div></div>';
+  html+='<div class="stat-box"><div class="stat-val">'+getTotalMastery()+'%</div><div class="stat-label">'+t('mastery')+'</div></div>';
+  var sv=appData.stats.streak.current;
+  html+='<div class="stat-box"><div class="stat-val">'+(sv>0?'<span class="streak-badge">'+sv+'</span>':'0')+'</div><div class="stat-label">'+t('streak')+'</div></div>';
+  html+='</div>';
+
+  if (appData.settings.proUnlocked) {/*noop*/}
+  else if (isProActive()) {
+    var dl=getTrialDaysLeft();
+    html+='<div style="margin:10px 16px 0;padding:10px 16px;background:linear-gradient(135deg,#6C5CE7,#a855f7);color:#fff;border-radius:12px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px"><span>&#10024;</span><span>'+t('trialBanner')+' - '+dl+' '+t('daysLeft')+'</span></div>';
+  } else if (appData.settings.trialStartDate) {
+    html+='<div style="margin:10px 16px 0;padding:10px 16px;background:var(--bg-card);border:2px solid var(--border);border-radius:12px;font-size:13px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer" id="homePro"><span style="color:var(--text-secondary)">'+t('proExpired')+'</span><span style="color:var(--primary);font-weight:700">'+t('upgradePro')+'</span></div>';
+  }
+
+  if (appData.decks.length===0) {
+    html+='<div class="empty-state"><div class="empty-icon">&#128218;</div><div class="empty-title">'+t('noDecks')+'</div><div class="empty-desc">'+t('noDecksDesc')+'</div></div>';
+  } else {
+    html+='<div class="section-title">'+t('allDecks')+'</div>';
+    appData.decks.forEach(function(deck){
+      var pct=getMasteryPct(deck);
+      var due=getDueCards(deck).length;
+      var wc=getWeakCount(deck.id);
+      var lastText=t('never');
+      var lastDates=deck.cards.map(function(c){return c.lastReview;}).filter(Boolean);
+      if(lastDates.length>0){lastDates.sort();var last=lastDates[lastDates.length-1];var da=daysBetween(last,todayStr());lastText=da===0?t('today'):da+t('daysAgo');}
+      html+='<div class="card deck-card fade-in" data-deck-id="'+deck.id+'">';
+      html+='<div class="deck-name">'+escHtml(deck.name)+'</div>';
+      html+='<div class="deck-meta">'+deck.cards.length+' '+t('cards')+' &middot; '+t('lastStudied')+': '+lastText+'</div>';
+      html+='<div class="deck-stats">';
+      html+='<div class="deck-stat"><div class="deck-stat-val">'+pct+'%</div><div class="deck-stat-label">'+t('mastery')+'</div></div>';
+      html+='<div class="deck-stat"><div class="deck-stat-val" style="color:var(--secondary)">'+due+'</div><div class="deck-stat-label">'+t('dueCards')+'</div></div>';
+      if(wc>0) html+='<div class="deck-stat"><div class="deck-stat-val" style="color:var(--orange)">'+wc+'</div><div class="deck-stat-label">'+t('weakCount')+'</div></div>';
+      html+='</div>';
+      html+='<div class="progress-bar"><div class="progress-fill" style="width:'+pct+'%"></div></div>';
+      html+='<div class="deck-actions">';
+      html+='<button class="btn btn-primary btn-sm" data-study-deck="'+deck.id+'">'+t('studyBtn')+'</button>';
+      html+='<button class="btn btn-secondary btn-sm" data-browse-deck="'+deck.id+'">'+t('browse')+'</button>';
+      html+='<button class="btn btn-secondary btn-sm" data-edit-deck="'+deck.id+'">'+t('edit')+'</button>';
+      html+='<button class="btn btn-danger btn-sm" data-delete-deck="'+deck.id+'">'+t('delete')+'</button>';
+      html+='</div></div>';
+    });
+  }
+  html+='</div>';
+  html+='<button class="fab" id="fabAdd">+</button>';
+  return html;
+}
+
+// ===== STUDY PAGE =====
+function renderStudy() {
+  if (studyState && studyState.active) return renderStudyActive();
+  if (studyState && studyState.summary) return renderStudySummary();
+  if (studyState && studyState.deckEdit) return renderDeckEditor();
+  if (studyState && studyState.categorySelect) return renderCategorySelect();
+  if (studyState && studyState.modeSelect) return renderModeSelect();
+  if (studyState && studyState.modeConfig) return renderModeConfig();
+  if (studyState && studyState.browseMode) return renderBrowseCards();
+  if (studyState && studyState.seqMemorize) return renderSeqMemorize();
+  if (studyState && studyState.seqRecall) return renderSeqRecall();
+
+  var html='<div class="content">';
+  if (appData.decks.length===0) {
+    html+='<div class="empty-state"><div class="empty-icon">&#128214;</div><div class="empty-title">'+t('noDecks')+'</div><div class="empty-desc">'+t('noDecksDesc')+'</div></div>';
+  } else {
+    html+='<div class="section-title">'+t('selectDeck')+'</div>';
+    appData.decks.forEach(function(deck){
+      var due=getDueCards(deck).length;
+      html+='<div class="deck-select-item" data-start-study="'+deck.id+'"><div><div class="deck-select-name">'+escHtml(deck.name)+'</div><div style="font-size:12px;color:var(--text-muted)">'+deck.cards.length+' '+t('cards')+'</div></div><div class="deck-select-due">'+due+' '+t('dueCards')+'</div></div>';
+    });
+  }
+  html+='</div>';
+  return html;
+}
+
+// ===== MODE SELECT =====
+function renderModeSelect() {
+  var ss=studyState;
+  var deck=ss.deck;
+  var wc=getWeakCount(deck.id);
+  var twc=getTodayWeakCount(deck.id);
+  var phase=appData.settings.phase;
+  var confPairs=getConfusablePairs(deck);
+  var html='<div class="content no-nav">';
+  html+='<div style="padding:16px"><div style="font-size:20px;font-weight:700;margin-bottom:4px">'+escHtml(deck.name)+'</div>';
+  html+='<div style="font-size:13px;color:var(--text-secondary)">'+deck.cards.length+' '+t('cards');
+  if(wc>0) html+=' &middot; '+wc+' '+t('weakCount');
+  html+='</div></div>';
+  html+='<div class="mode-grid">';
+
+  var modes = [
+    {id:'random',icon:'&#9889;',n:t('modeRandom'),d:t('modeRandomDesc'),disabled:false},
+    {id:'reverse',icon:'&#128260;',n:t('modeReverse'),d:t('modeReverseDesc'),disabled:false},
+    {id:'confusable',icon:'&#128256;',n:t('modeConfusable'),d:confPairs.length?t('modeConfusableDesc'):t('noConfusable'),disabled:confPairs.length===0},
+    {id:'sprint',icon:'&#127939;',n:t('modeSprint'),d:t('modeSprintDesc'),disabled:false},
+    {id:'weak',icon:'&#127919;',n:t('modeWeak'),d:wc>0?wc+' '+t('cards'):t('noWeakItems'),disabled:wc===0},
+    {id:'todayWeak',icon:'&#128204;',n:t('modeTodayWeak'),d:twc>0?twc+' '+t('todayWeakCount'):t('noWeakItems'),disabled:twc===0},
+    {id:'multi',icon:'&#128230;',n:t('modeMulti'),d:phase>=3?t('modeMultiDesc'):t('multiLocked'),disabled:phase<3},
+    {id:'sequence',icon:'&#129504;',n:t('modeSequence'),d:t('modeSequenceDesc'),disabled:false},
+  ];
+
+  modes.forEach(function(m){
+    html+='<div class="mode-card'+(m.disabled?' disabled':'')+'" data-mode="'+m.id+'">';
+    html+='<div class="mode-icon">'+m.icon+'</div>';
+    html+='<div class="mode-name">'+m.n+'</div>';
+    html+='<div class="mode-desc">'+m.d+'</div>';
+    html+='</div>';
+  });
+  html+='</div></div>';
+  return html;
+}
+
+// ===== MODE CONFIG =====
+function renderModeConfig() {
+  var ss=studyState;
+  var mode=ss.pendingMode;
+  var deck=ss.deck;
+  var ms=appData.modeSettings[deck.id]||{};
+  var mc=ms[mode]||{};
+  var defCount={random:20,reverse:15,confusable:40,sprint:10,weak:0,multi:10,sequence:10}[mode]||20;
+  var count=mc.count!==undefined?mc.count:defCount;
+  var repeat=mc.repeat||false;
+
+  var html='<div class="content no-nav">';
+  html+='<div class="mode-settings-panel">';
+  html+='<div style="font-size:20px;font-weight:700;margin-bottom:16px">'+t('modeSettings')+'</div>';
+
+  html+='<div class="mode-setting-row"><label>'+t('cardCount2')+'</label>';
+  html+='<input class="mode-setting-input" type="number" id="modeCountInput" min="0" max="999" value="'+count+'">';
+  if(mode==='weak'){var wkLen=getWeakCount(deck.id);html+='<div class="mode-setting-hint">'+t('weakCount')+': '+wkLen+' (0='+t('allCategories')+')</div>';}
+  else html+='<div class="mode-setting-hint">'+t('auto')+': '+defCount+'</div>';
+  html+='</div>';
+
+  if(mode!=='todayWeak'){
+    html+='<div class="mode-toggle-row"><span style="font-size:14px;font-weight:600">'+t('allowRepeat')+'</span>';
+    html+='<div class="toggle'+(repeat?' active':'')+'" id="modeRepeatToggle"></div></div>';
+  }
+
+  // Card range picker
+  if(mode!=='weak'&&mode!=='todayWeak'){
+    html+='<div class="mode-setting-row"><label>'+t('selectRange')+'</label>';
+    html+='<div class="picker-actions"><button class="btn btn-secondary btn-sm" id="pickerAll">'+t('selectAll')+'</button><button class="btn btn-secondary btn-sm" id="pickerNone">'+t('deselectAll')+'</button></div>';
+    html+='<div class="code-picker" id="codePicker"></div></div>';
+  }
+
+  html+='<button class="btn btn-primary btn-full btn-lg" id="startTrainingBtn">'+t('startTraining')+'</button>';
+  html+='</div></div>';
+  return html;
+}
+
+// ===== STUDY ACTIVE =====
+function renderStudyActive() {
+  var ss=studyState;
+  if(!ss.currentCard) return renderStudyAllDone();
+  var html='<div class="content no-nav">';
+  var pct=ss.totalCards>0?((ss.cardIndex)/ss.totalCards*100):0;
+  html+='<div class="study-progress">';
+  html+='<div class="study-progress-text">'+(ss.cardIndex+1)+'/'+ss.totalCards+'</div>';
+  html+='<div class="study-progress-bar"><div class="study-progress-fill" style="width:'+pct+'%"></div></div>';
+  html+='<div class="study-timer">'+formatTime(ss.elapsed)+'</div>';
+  html+='</div>';
+
+  // Sprint timer bar
+  if(ss.studyMode==='sprint') html+='<div class="sprint-bar"><div class="sprint-bar-fill" id="sprintFill" style="width:100%"></div></div>';
+
+  // Card
+  html+='<div class="study-card" id="studyCard">';
+  if(ss.studyMode==='multi'){
+    // Multi-read: show multiple fronts
+    var fronts=ss.currentCard.fronts||[ss.currentCard.front];
+    html+='<div class="study-front" style="font-size:20px">'+fronts.map(function(f){return escHtml(f);}).join(' &nbsp; ')+'</div>';
+  } else if(ss.studyMode==='reverse'){
+    html+='<div class="study-front" style="color:var(--primary)">'+escHtml(ss.currentCard.back)+'</div>';
+  } else {
+    html+='<div class="study-front">'+escHtml(ss.currentCard.front)+'</div>';
+  }
+
+  if(ss.phase==='show-answer'||ss.phase==='eval'){
+    html+='<div class="study-divider"></div>';
+    var blurCls=ss.phase==='show-answer'&&ss.blurring?' blurred':'';
+    var clearCls=ss.phase==='show-answer'&&ss.clearing?' clearing':'';
+    if(ss.phase==='eval') clearCls='';
+    var ansText;
+    if(ss.studyMode==='multi'){
+      var backs=ss.currentCard.backs||[ss.currentCard.back];
+      ansText=backs.join(' + ');
+    } else if(ss.studyMode==='reverse'){
+      ansText=ss.currentCard.front;
+    } else {
+      ansText=ss.currentCard.back;
+    }
+    html+='<div class="study-back'+blurCls+clearCls+'" id="studyBack">'+escHtml(ansText)+'</div>';
+    if(ss.lockingIn) html+='<div class="lockin-overlay"><div class="lockin-text">'+t('lockIn')+'</div></div>';
+  } else if(ss.phase==='friction'){
+    html+='<div class="study-friction-msg">'+ss.frictionMsg+'</div>';
+    if(ss.countdown>0) html+='<div class="study-countdown">'+ss.countdown+'</div>';
+  } else if(ss.phase==='confirm'){
+    html+='<div class="study-friction-msg">'+t('confirmAnswer')+'</div>';
+  }
+  html+='</div>';
+
+  // F0: simple reveal button
+  if(ss.phase==='friction'&&ss.frictionLevel===0&&ss.f0Ready){
+    html+='<div class="friction-btns">';
+    html+='<button class="friction-btn friction-btn-recall" id="f0Reveal" style="flex:1">'+t('reveal')+' ('+t('space')+')</button>';
+    html+='</div>';
+  }
+  // F1: countdown running, no buttons needed (auto-reveals after countdown)
+  // F2: recall or don't know
+  if(ss.phase==='friction'&&ss.frictionLevel===2&&!ss.countdownRunning){
+    html+='<div class="friction-btns">';
+    html+='<button class="friction-btn friction-btn-recall" id="frictionRecall">'+t('iveRecalled')+'</button>';
+    html+='<button class="friction-btn friction-btn-dunno" id="frictionDunno">'+t('iDontKnow')+'</button>';
+    html+='</div>';
+  }
+
+  if(ss.phase==='eval'){
+    var elapsed=ss.revealTime?(Date.now()-ss.revealTime)/1000:0;
+    var proActive=isProActive();
+    var suggested=proActive?(elapsed<2?'remembered':(elapsed<5?'vague':'forgot')):'';
+    html+='<div class="eval-row">';
+    html+='<button class="eval-btn eval-remembered'+(suggested==='remembered'?' suggested':'')+'" data-eval="remembered"><span class="eval-icon">&#10003;</span><span class="eval-label">'+t('remembered')+'</span>';
+    html+='<span class="eval-hint">'+(proActive&&elapsed<2?'&#9889; '+t('instant'):'')+'</span></button>';
+    html+='<button class="eval-btn eval-vague'+(suggested==='vague'?' suggested':'')+'" data-eval="vague"><span class="eval-icon">&#9651;</span><span class="eval-label">'+t('vague')+'</span>';
+    html+='<span class="eval-hint">'+(proActive&&elapsed>=2&&elapsed<5?t('tookMoment'):'')+'</span></button>';
+    html+='<button class="eval-btn eval-forgot'+(suggested==='forgot'?' suggested':'')+'" data-eval="forgot"><span class="eval-icon">&#10007;</span><span class="eval-label">'+t('dontKnow')+'</span>';
+    html+='<span class="eval-hint">'+(proActive&&elapsed>=5?t('tookWhile'):'')+'</span></button>';
+    html+='</div>';
+  }
+  html+='</div>';
+  return html;
+}
+
+function renderStudyAllDone(){
+  var html='<div class="content no-nav">';
+  html+='<div class="empty-state"><div class="empty-icon">&#127881;</div><div class="empty-title">'+t('noCardsTitle')+'</div><div class="empty-desc">'+t('noCardsDesc')+'</div>';
+  html+='<br><button class="btn btn-primary" id="studyGoHome">'+t('goHome')+'</button></div></div>';
+  return html;
+}
+
+// ===== STUDY SUMMARY =====
+function renderStudySummary() {
+  var ss=studyState;
+  var html='<div class="content no-nav">';
+  html+='<div class="summary-card fade-in">';
+  html+='<div class="summary-emoji">&#127942;</div>';
+  html+='<div class="summary-title">'+t('sessionComplete')+'</div>';
+  html+='<div class="summary-sub">'+(ss.deck?escHtml(ss.deck.name):'')+'</div>';
+  html+='<div class="summary-stats">';
+  html+='<div><div class="summary-stat-val">'+ss.results.length+'</div><div class="summary-stat-label">'+t('cardsStudied')+'</div></div>';
+  html+='<div><div class="summary-stat-val">'+formatTime(ss.totalTime)+'</div><div class="summary-stat-label">'+t('timeSpent')+'</div></div>';
+  html+='</div>';
+
+  // Mastery dist
+  var dist=[0,0,0,0];
+  if(ss.deck) ss.deck.cards.forEach(function(c){dist[c.mastery]++;});
+  html+='<div style="font-size:13px;font-weight:700;color:var(--text-secondary);margin-bottom:10px">'+t('masteryDist')+'</div>';
+  html+='<div class="mastery-dist">';
+  html+='<div class="mastery-dist-item"><div class="mastery-dist-count" style="color:var(--text-muted)">'+dist[0]+'</div><div class="mastery-dist-label">'+t('newCards')+'</div></div>';
+  html+='<div class="mastery-dist-item"><div class="mastery-dist-count" style="color:var(--secondary)">'+dist[1]+'</div><div class="mastery-dist-label">'+t('hard')+'</div></div>';
+  html+='<div class="mastery-dist-item"><div class="mastery-dist-count" style="color:var(--orange)">'+dist[2]+'</div><div class="mastery-dist-label">'+t('medium')+'</div></div>';
+  html+='<div class="mastery-dist-item"><div class="mastery-dist-count" style="color:var(--success)">'+dist[3]+'</div><div class="mastery-dist-label">'+t('easy')+'</div></div>';
+  html+='</div>';
+
+  // Missed cards list
+  if(ss.missedCards&&ss.missedCards.length>0){
+    html+='<div style="margin-top:16px;text-align:left"><div style="font-size:13px;font-weight:700;color:var(--orange);margin-bottom:8px">'+t('weakCount')+':</div>';
+    html+='<div style="display:flex;flex-wrap:wrap;gap:6px">';
+    ss.missedCards.forEach(function(c){
+      html+='<span style="background:rgba(230,126,34,0.12);color:var(--orange);padding:4px 10px;border-radius:6px;font-size:13px">'+escHtml(c.front)+'</span>';
+    });
+    html+='</div></div>';
+  }
+
+  html+='<div class="summary-btns">';
+  html+='<button class="btn btn-primary btn-full" id="summaryAgain">'+t('studyAgain')+'</button>';
+  html+='<button class="btn btn-outline btn-full" id="summaryNewGroup">'+t('replayNewGroup')+'</button>';
+  if(ss.missedCards&&ss.missedCards.length>0){
+    html+='<button class="btn btn-danger btn-full" id="summaryMissed">'+t('replayMissed')+' ('+ss.missedCards.length+')</button>';
+  }
+  html+='<button class="btn btn-secondary btn-full" id="summaryHome">'+t('goHome')+'</button>';
+  html+='</div>';
+
+  // Weak review summary
+  if(ss.studyMode==='weak'||ss.studyMode==='todayWeak'){
+    var deckWeak=getWeakForDeck(ss.deck.id);
+    var wkKeys=Object.keys(deckWeak);
+    html+='<div class="weak-review-summary">';
+    if(wkKeys.length===0){
+      html+='<div class="wr-cleared">'+t('sessionComplete')+'</div>';
+    } else {
+      html+='<h3>'+t('weakSummary')+' ('+wkKeys.length+')</h3>';
+      wkKeys.forEach(function(cid){
+        var card=ss.deck.cards.find(function(c){return c.id===cid;});
+        var wk=deckWeak[cid];
+        var streakText=wk.streak>0?wk.streak+'/3':'0/3';
+        html+='<div class="wr-item"><span class="wr-front">'+(card?escHtml(card.front):cid)+'</span><span class="wr-streak">'+streakText+'</span><button class="wr-remove" data-remove-weak="'+escAttr(cid)+'">'+t('removeFromWeak')+'</button></div>';
+      });
+    }
+    html+='</div>';
+  }
+
+  html+='</div></div>';
+  return html;
+}
+
+// ===== CATEGORY SELECT =====
+function renderCategorySelect() {
+  var ss=studyState;
+  var html='<div class="content no-nav">';
+  html+='<div style="padding:20px 16px 8px"><div style="font-size:20px;font-weight:700;margin-bottom:4px">'+escHtml(ss.deckName)+'</div>';
+  html+='<div style="font-size:14px;color:var(--text-secondary)">'+t('selectCategories')+'</div></div>';
+  html+='<div class="cat-select-actions">';
+  html+='<button class="btn btn-secondary btn-sm" id="catSelectAll">'+t('selectAll')+'</button>';
+  html+='<button class="btn btn-secondary btn-sm" id="catDeselectAll">'+t('deselectAll')+'</button></div>';
+  html+='<div class="cat-select-list">';
+  ss.allCategories.forEach(function(cat){
+    var checked=ss.categorySelection.indexOf(cat)>=0;
+    var cnt=ss.categoryCounts[cat]||0;
+    html+='<div class="cat-select-item" data-cat-toggle="'+escAttr(cat)+'"><div class="cat-checkbox'+(checked?' checked':'')+'">'+(checked?'&#10003;':'')+'</div><div class="cat-select-label">'+escHtml(cat)+'</div><div class="cat-select-count">'+cnt+' '+t('cards')+'</div></div>';
+  });
+  html+='</div>';
+  html+='<div style="padding:16px"><button class="btn btn-primary btn-full btn-lg'+(ss.categorySelection.length===0?'" disabled style="opacity:0.5;pointer-events:none"':'"')+' id="catStartStudy">'+t('startStudy')+' ('+ss.categorySelection.length+'/'+ss.allCategories.length+')</button></div></div>';
+  return html;
+}
+
+// ===== BROWSE CARDS =====
+function renderBrowseCards() {
+  var ss=studyState;
+  var deck=ss.deck;
+  var weakItems=getWeakForDeck(deck.id);
+  var html='<div class="content no-nav">';
+  html+='<div style="padding:16px 16px 8px"><div style="font-size:18px;font-weight:700">'+escHtml(deck.name)+'</div><div style="font-size:13px;color:var(--text-secondary)">'+deck.cards.length+' '+t('cards')+'</div></div>';
+
+  // Category filter
+  var cats=[];
+  deck.cards.forEach(function(c){ if(c.category&&cats.indexOf(c.category)<0) cats.push(c.category); });
+  if(cats.length>0){
+    html+='<div class="category-filter-bar">';
+    html+='<button class="category-pill'+(!ss.browseFilter?' active':'')+'" data-browse-filter="">'+t('allCategories')+'</button>';
+    cats.forEach(function(cat){
+      html+='<button class="category-pill'+(ss.browseFilter===cat?' active':'')+'" data-browse-filter="'+escAttr(cat)+'">'+escHtml(cat)+'</button>';
+    });
+    html+='</div>';
+  }
+
+  var filtered=ss.browseFilter?deck.cards.filter(function(c){return c.category===ss.browseFilter;}):deck.cards;
+  if(filtered.length===0){
+    html+='<div class="empty-state"><div class="empty-icon">&#128203;</div><div class="empty-title">'+t('noCardsInDeck')+'</div></div>';
+  } else {
+    // Group by category
+    if(cats.length>0&&!ss.browseFilter){
+      var grouped={};
+      filtered.forEach(function(c){ var cat=c.category||t('allCategories'); if(!grouped[cat]) grouped[cat]=[]; grouped[cat].push(c); });
+      html+='<div class="browse-grid">';
+      for(var g in grouped){
+        html+='<div class="browse-group-label">'+escHtml(g)+' ('+grouped[g].length+')</div>';
+        grouped[g].forEach(function(card){
+          var isWeak=!!weakItems[card.id];
+          html+='<div class="browse-item'+(isWeak?' weak':'')+'" data-browse-card="'+card.id+'"><div class="bi-front">'+escHtml(card.front)+'</div><div class="bi-back">'+escHtml(card.back)+'</div></div>';
+        });
+      }
+      html+='</div>';
+    } else {
+      html+='<div class="browse-grid">';
+      filtered.forEach(function(card){
+        var isWeak=!!weakItems[card.id];
+        html+='<div class="browse-item'+(isWeak?' weak':'')+'" data-browse-card="'+card.id+'"><div class="bi-front">'+escHtml(card.front)+'</div><div class="bi-back">'+escHtml(card.back)+'</div></div>';
+      });
+      html+='</div>';
+    }
+  }
+  html+='</div>';
+  return html;
+}
+
+// ===== DECK EDITOR =====
+function renderDeckEditor() {
+  var deck=studyState.deckEdit;
+  var html='<div class="content no-nav">';
+  html+='<div style="padding:12px 16px"><div style="font-size:20px;font-weight:700;margin-bottom:4px">'+escHtml(deck.name)+'</div>';
+  html+='<div style="font-size:13px;color:var(--text-secondary)">'+deck.cards.length+' '+t('cardCount')+'</div></div>';
+  html+='<div style="padding:0 16px;display:flex;gap:8px;margin-bottom:8px">';
+  html+='<button class="btn btn-primary btn-sm" id="editorAddCard">+ '+t('addCard')+'</button>';
+  html+='<button class="btn btn-secondary btn-sm" id="editorBulk">'+t('bulkImport')+'</button></div>';
+
+  var ecf=studyState.editorCatFilter||'';
+  var cats=[]; deck.cards.forEach(function(c){if(c.category&&cats.indexOf(c.category)<0) cats.push(c.category);});
+  if(cats.length>0){
+    html+='<div class="category-filter-bar">';
+    html+='<button class="category-pill'+(!ecf?' active':'')+'" data-cat-filter="">'+t('allCategories')+' <span class="cat-count">('+deck.cards.length+')</span></button>';
+    cats.forEach(function(cat){
+      var cnt=deck.cards.filter(function(c){return c.category===cat;}).length;
+      html+='<button class="category-pill'+(ecf===cat?' active':'')+'" data-cat-filter="'+escAttr(cat)+'">'+escHtml(cat)+' <span class="cat-count">('+cnt+')</span></button>';
+    });
+    html+='</div>';
+  }
+
+  var fc=ecf?deck.cards.filter(function(c){return c.category===ecf;}):deck.cards;
+  if(fc.length===0){
+    html+='<div class="empty-state"><div class="empty-icon">&#127183;</div><div class="empty-title">'+t('noCardsInDeck')+'</div><div class="empty-desc">'+t('noCardsInDeckDesc')+'</div></div>';
+  } else {
+    var weakItems=getWeakForDeck(deck.id);
+    html+='<div style="padding:0 16px">';
+    fc.forEach(function(card){
+      html+='<div class="card-item"><div class="card-item-content"><div class="card-item-front">'+escHtml(card.front)+'</div><div class="card-item-back">'+escHtml(card.back)+'</div>';
+      if(card.category) html+='<span class="card-item-cat">'+escHtml(card.category)+'</span>';
+      if(weakItems[card.id]) html+='<span class="card-item-weak">'+t('weakCount')+'</span>';
+      var dots=''; for(var i=0;i<3;i++) dots+='<div class="mastery-dot'+(i<card.mastery?' lv'+card.mastery:'')+'"></div>';
+      html+='<div class="mastery-dots">'+dots+'</div>';
+      html+='</div><div class="card-item-actions">';
+      html+='<button class="card-item-btn" data-edit-card="'+card.id+'">&#9998;</button>';
+      html+='<button class="card-item-btn" data-delete-card="'+card.id+'" style="color:var(--secondary)">&#10005;</button>';
+      html+='</div></div>';
+    });
+    html+='</div>';
+  }
+  html+='</div>';
+  return html;
+}
+
+// ===== SEQUENCE MODE =====
+function renderSeqMemorize() {
+  var ss=studyState;
+  var html='<div class="content no-nav">';
+  html+='<div style="padding:16px;text-align:center"><div style="font-size:16px;font-weight:700;margin-bottom:4px">'+t('seqMemorize')+'</div>';
+  html+='<div style="font-size:24px;font-weight:800;color:var(--primary)" id="seqMemTimer">0.0s</div></div>';
+  html+='<div class="seq-mode-toggle"><button class="seq-toggle-btn'+(ss.seqShowMode==='all'?' active':'')+'" data-seq-mode="all">ALL</button>';
+  html+='<button class="seq-toggle-btn'+(ss.seqShowMode==='one'?' active':'')+'" data-seq-mode="one">BY ONE</button></div>';
+  html+='<div class="seq-cards" id="seqMemCards">';
+  ss.seqCards.forEach(function(card,i){
+    html+='<div class="seq-card-item'+(ss.seqShowMode==='one'&&i!==ss.seqByOneIndex?' hidden':'')+'" id="seqItem'+i+'"><div class="seq-code">'+escHtml(card.front)+'</div><div class="seq-name">'+escHtml(card.back)+'</div></div>';
+  });
+  html+='</div>';
+  html+='<div style="padding:0 16px"><button class="btn btn-primary btn-full btn-lg" id="seqReadyBtn">'+t('seqReady')+'</button></div>';
+  html+='</div>';
+  return html;
+}
+
+function renderSeqRecall() {
+  var ss=studyState;
+  var html='<div class="content no-nav">';
+  html+='<div style="padding:16px;text-align:center"><div style="font-size:16px;font-weight:700;margin-bottom:4px">'+t('seqRecall')+'</div>';
+  html+='<div style="font-size:24px;font-weight:800;color:var(--primary)" id="seqRecTimer">0.0s</div>';
+  html+='<div style="font-size:14px;color:var(--text-muted);margin-top:4px">'+(ss.seqCurrentSlot+1)+'/'+ss.seqCards.length+'</div></div>';
+  html+='<div class="seq-recall-slots">';
+  ss.seqCards.forEach(function(card,i){
+    var cls='seq-slot';
+    if(i<ss.seqCurrentSlot){
+      cls+=ss.seqResults[i]?' correct':' wrong';
+    } else if(i===ss.seqCurrentSlot){
+      cls+=' current';
+    }
+    var text=(i+1)+'';
+    if(i<ss.seqCurrentSlot) text=ss.seqAnswers[i]?escHtml(ss.seqAnswers[i].front):(i+1)+'';
+    html+='<div class="'+cls+'">'+text+'</div>';
+  });
+  html+='</div>';
+  html+='<div class="seq-options">';
+  if(ss.seqOptions){
+    ss.seqOptions.forEach(function(card,i){
+      var used=ss.seqUsed&&ss.seqUsed.indexOf(card.id)>=0;
+      html+='<button class="seq-opt-btn'+(used?' used':'')+'" data-seq-opt="'+i+'">'+escHtml(card.front)+'</button>';
+    });
+  }
+  html+='</div></div>';
+  return html;
+}
+
+// ===== STATS PAGE =====
+function renderStats() {
+  var html='<div class="content">';
+  var totalStudied=appData.stats.studyDays.length;
+  if(totalStudied===0){
+    html+='<div class="empty-state"><div class="empty-icon">&#128202;</div><div class="empty-title">'+t('noStats')+'</div><div class="empty-desc">'+t('noStatsDesc')+'</div></div></div>';
+    return html;
+  }
+  html+='<div class="stat-grid">';
+  html+='<div class="stat-box"><div class="stat-val">'+getTotalDue()+'</div><div class="stat-label">'+t('dueToday')+'</div></div>';
+  html+='<div class="stat-box"><div class="stat-val">'+totalStudied+'</div><div class="stat-label">'+t('totalStudied')+' ('+t('days')+')</div></div>';
+  html+='<div class="stat-box"><div class="stat-val">'+appData.stats.streak.best+'</div><div class="stat-label">'+t('bestStreak')+'</div></div>';
+  html+='</div>';
+
+  // Mastery distribution
+  var dist=[0,0,0,0];
+  appData.decks.forEach(function(d){d.cards.forEach(function(c){dist[c.mastery]++;});});
+  var maxDist=Math.max.apply(null,dist)||1;
+  html+='<div class="section-title">'+t('masteryDist')+'</div>';
+  if(isProActive()){
+    html+='<div class="card"><div class="mastery-bar-chart">';
+    var labels=[t('newCards'),t('hard'),t('medium'),t('easy')];
+    var colors=['var(--text-muted)','var(--secondary)','var(--orange)','var(--success)'];
+    for(var i=0;i<4;i++){
+      var h=Math.max(8,(dist[i]/maxDist)*100);
+      html+='<div class="mastery-bar-col"><div class="mastery-bar-val" style="color:'+colors[i]+'">'+dist[i]+'</div><div class="mastery-bar" style="height:'+h+'px;background:'+colors[i]+'"></div><div class="mastery-bar-label">'+labels[i]+'</div></div>';
+    }
+    html+='</div></div>';
+  } else {
+    html+='<div class="card" style="position:relative;overflow:hidden"><div class="mastery-bar-chart" style="filter:blur(6px);opacity:0.5">';
+    var lb2=[t('newCards'),t('hard'),t('medium'),t('easy')]; var cl2=['var(--text-muted)','var(--secondary)','var(--orange)','var(--success)'];
+    for(var j=0;j<4;j++){var h2=Math.max(8,(dist[j]/maxDist)*100); html+='<div class="mastery-bar-col"><div class="mastery-bar-val" style="color:'+cl2[j]+'">'+dist[j]+'</div><div class="mastery-bar" style="height:'+h2+'px;background:'+cl2[j]+'"></div><div class="mastery-bar-label">'+lb2[j]+'</div></div>';}
+    html+='</div><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;cursor:pointer" data-pro-gate="statsChart"><div style="font-size:14px;font-weight:700;color:var(--primary)">&#10024; '+t('proBadge')+'</div></div></div>';
+  }
+
+  // 7-day activity
+  html+='<div class="section-title">'+t('last7')+'</div>';
+  if(isProActive()){
+    html+='<div class="activity-row">';
+    var dayN=appData.settings.lang==='zh'?['一','二','三','四','五','六','日']:['M','T','W','T','F','S','S'];
+    for(var k=6;k>=0;k--){var d=new Date();d.setDate(d.getDate()-k);var ds=d.toISOString().split('T')[0];var act=appData.stats.studyDays.indexOf(ds)>=0;var di=(d.getDay()+6)%7;
+      html+='<div class="activity-cell'+(act?' active':'')+'"><span style="font-size:10px;font-weight:600">'+dayN[di]+'</span><span>'+d.getDate()+'</span></div>';}
+    html+='</div>';
+  } else {
+    html+='<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:13px">&#10024; '+t('proBadge')+'</div>';
+  }
+
+  // Per deck
+  if(appData.decks.length>0){
+    html+='<div class="section-title">'+t('perDeck')+'</div>';
+    appData.decks.forEach(function(deck){
+      var pct=getMasteryPct(deck);
+      var wc=getWeakCount(deck.id);
+      html+='<div class="card" style="padding:14px 16px"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:600;font-size:15px">'+escHtml(deck.name)+'</div><div style="font-weight:700;color:var(--primary)">'+pct+'%</div></div>';
+      if(wc>0) html+='<div style="font-size:12px;color:var(--orange);margin-top:4px">'+wc+' '+t('weakCount')+'</div>';
+      html+='<div class="progress-bar"><div class="progress-fill" style="width:'+pct+'%"></div></div></div>';
+    });
+  }
+  html+='</div>';
+  return html;
+}
+
+// ===== SETTINGS PAGE =====
+function renderSettings() {
+  var html='<div class="content">';
+  var langLabel=appData.settings.lang==='zh'?'中文':'English';
+  var themeLabels={auto:t('auto'),light:t('light'),dark:t('dark')};
+  var themeLabel=themeLabels[appData.settings.theme]||t('auto');
+  var proActive=isProActive();
+
+  html+='<div class="setting-group"><div class="setting-group-title">'+t('proBadge')+'</div>';
+  if(appData.settings.proUnlocked){
+    html+='<div class="setting-item" style="border-radius:12px"><div class="setting-left"><div class="setting-icon">&#10024;</div><div class="setting-label">'+t('proPurchased')+'</div></div><div style="color:var(--success);font-weight:700;font-size:13px">&#10003; '+t('proBadge')+'</div></div>';
+  } else if(proActive){
+    html+='<div class="setting-item" style="border-radius:12px"><div class="setting-left"><div class="setting-icon">&#10024;</div><div class="setting-label">'+t('proTrial')+'</div></div><div style="color:var(--primary);font-weight:600;font-size:13px">'+getTrialDaysLeft()+' '+t('daysLeft')+'</div></div>';
+  } else {
+    html+='<div class="setting-item" id="setProUpgrade" style="border-radius:12px"><div class="setting-left"><div class="setting-icon">&#10024;</div><div class="setting-label">'+t('upgradePro')+'</div></div><div style="color:var(--primary);font-weight:700;font-size:13px">$0.99</div></div>';
+  }
+  html+='</div>';
+
+  html+='<div class="setting-group"><div class="setting-group-title">'+(appData.settings.lang==='zh'?'通用':'General')+'</div>';
+  html+='<div class="setting-item" id="setLang"><div class="setting-left"><div class="setting-icon">&#127760;</div><div class="setting-label">'+t('language')+'</div></div><div class="setting-val">'+langLabel+'</div></div>';
+  if(proActive){
+    html+='<div class="setting-item" id="setTheme"><div class="setting-left"><div class="setting-icon">&#127912;</div><div class="setting-label">'+t('theme')+'</div></div><div class="setting-val">'+themeLabel+'</div></div>';
+  } else {
+    html+='<div class="setting-item" id="setThemeLocked"><div class="setting-left"><div class="setting-icon">&#127912;</div><div class="setting-label">'+t('theme')+'</div></div><div class="setting-val" style="color:var(--primary);font-size:12px">&#10024; Pro</div></div>';
+  }
+  html+='<div class="setting-item" id="setPhase"><div class="setting-left"><div class="setting-icon">&#128200;</div><div class="setting-label">'+t('phase')+'</div></div><div class="setting-val">'+appData.settings.phase+'</div></div>';
+  html+='</div>';
+
+  html+='<div class="setting-group"><div class="setting-group-title">'+(appData.settings.lang==='zh'?'学习':'Study')+'</div>';
+  if(proActive){
+    html+='<div class="setting-item" id="setF1"><div class="setting-left"><div class="setting-icon">&#9201;</div><div class="setting-label">'+t('f1Delay')+'</div></div><div class="setting-val">'+appData.settings.f1Delay+t('seconds')+'</div></div>';
+    html+='<div class="setting-item" id="setF2"><div class="setting-left"><div class="setting-icon">&#128274;</div><div class="setting-label">'+t('f2Delay')+'</div></div><div class="setting-val">'+appData.settings.f2Delay+t('seconds')+'</div></div>';
+  } else {
+    html+='<div class="setting-item" id="setF1Locked"><div class="setting-left"><div class="setting-icon">&#9201;</div><div class="setting-label">'+t('f1Delay')+'</div></div><div class="setting-val" style="color:var(--primary);font-size:12px">&#10024; Pro</div></div>';
+    html+='<div class="setting-item" id="setF2Locked"><div class="setting-left"><div class="setting-icon">&#128274;</div><div class="setting-label">'+t('f2Delay')+'</div></div><div class="setting-val" style="color:var(--primary);font-size:12px">&#10024; Pro</div></div>';
+  }
+  html+='</div>';
+
+  html+='<div class="setting-group"><div class="setting-group-title">'+(appData.settings.lang==='zh'?'数据':'Data')+'</div>';
+  if(proActive){
+    html+='<div class="setting-item" id="setExport"><div class="setting-left"><div class="setting-icon">&#128228;</div><div class="setting-label">'+t('exportData')+'</div></div><div class="setting-val">&#9654;</div></div>';
+    html+='<div class="setting-item" id="setImport"><div class="setting-left"><div class="setting-icon">&#128229;</div><div class="setting-label">'+t('importData')+'</div></div><div class="setting-val">&#9654;</div></div>';
+  } else {
+    html+='<div class="setting-item" id="setExportLocked"><div class="setting-left"><div class="setting-icon">&#128228;</div><div class="setting-label">'+t('exportData')+'</div></div><div class="setting-val" style="color:var(--primary);font-size:12px">&#10024; Pro</div></div>';
+    html+='<div class="setting-item" id="setImportLocked"><div class="setting-left"><div class="setting-icon">&#128229;</div><div class="setting-label">'+t('importData')+'</div></div><div class="setting-val" style="color:var(--primary);font-size:12px">&#10024; Pro</div></div>';
+  }
+  html+='<div class="setting-item" id="setClear"><div class="setting-left"><div class="setting-icon">&#128465;</div><div class="setting-label" style="color:var(--secondary)">'+t('clearData')+'</div></div><div class="setting-val">&#9654;</div></div>';
+  html+='</div>';
+
+  html+='<div class="setting-group"><div class="setting-group-title">'+(appData.settings.lang==='zh'?'信息':'Info')+'</div>';
+  html+='<div class="setting-item" id="setHow"><div class="setting-left"><div class="setting-icon">&#128161;</div><div class="setting-label">'+t('howItWorks')+'</div></div><div class="setting-val">&#9654;</div></div>';
+  html+='<div class="setting-item" id="setAbout"><div class="setting-left"><div class="setting-icon">&#8505;</div><div class="setting-label">'+t('about')+'</div></div><div class="setting-val">&#9654;</div></div>';
+  html+='</div></div>';
+  return html;
+}
+
+// ===== ONBOARDING =====
+var obStep=0;
+function renderOnboarding() {
+  var html='<div class="onboarding" id="onboarding"><div class="onboarding-content">';
+  if(obStep===0){ html+='<div class="onboarding-logo">FlashRecall</div><div class="onboarding-subtitle">'+t('ob1sub')+'</div>'; }
+  else if(obStep===1){
+    html+='<div class="onboarding-icon">&#129504;</div><div class="onboarding-title">'+t('ob2title')+'</div><div class="onboarding-desc">'+t('ob2desc')+'</div>';
+    html+='<div class="friction-levels"><div class="friction-box"><div class="friction-box-title">'+t('obF0')+'</div><div class="friction-box-desc">'+t('obF0d')+'</div></div>';
+    html+='<div class="friction-box"><div class="friction-box-title">'+t('obF1')+'</div><div class="friction-box-desc">'+t('obF1d')+'</div></div>';
+    html+='<div class="friction-box"><div class="friction-box-title">'+t('obF2')+'</div><div class="friction-box-desc">'+t('obF2d')+'</div></div></div>';
+  }
+  else if(obStep===2){ html+='<div class="onboarding-icon">&#10024;</div><div class="onboarding-title">'+t('ob3title')+'</div><div class="blur-demo">'+t('ob3demo')+'</div><div class="onboarding-desc">'+t('ob3desc')+'</div>'; }
+  else if(obStep===3){
+    html+='<div class="onboarding-icon">&#128640;</div><div class="onboarding-title">'+t('ob4title')+'</div><div class="onboarding-desc">'+t('ob4desc')+'</div>';
+    html+='<div style="margin-top:20px;padding:12px 18px;background:rgba(255,255,255,0.2);border-radius:12px;font-size:14px;font-weight:600">&#10024; '+t('proActivated')+'</div>';
+  }
+  html+='</div><div class="onboarding-dots">';
+  for(var i=0;i<4;i++) html+='<div class="onboarding-dot'+(i===obStep?' active':'')+'"></div>';
+  html+='</div><div class="onboarding-btns">';
+  if(obStep<3){ html+='<button class="onboarding-btn" id="obSkip">'+t('obSkip')+'</button><button class="onboarding-btn primary" id="obNext">'+t('obNext')+'</button>'; }
+  else { html+='<button class="onboarding-btn primary" id="obStart">'+t('obStart')+'</button>'; }
+  html+='</div></div>';
+  app.innerHTML=html;
+  bindAction(document.getElementById('obSkip'),function(){finishOnboarding();});
+  bindAction(document.getElementById('obNext'),function(){obStep++;renderOnboarding();});
+  bindAction(document.getElementById('obStart'),function(){finishOnboarding();});
+}
+function finishOnboarding(){
+  appData.settings.onboarded=true;
+  if(!appData.settings.trialStartDate) appData.settings.trialStartDate=todayStr();
+  saveData(); render();
+}
+
+// ===== MODALS =====
+function openModal(type,data){
+  currentModal={type:type,data:data};
+  var overlay=document.createElement('div');
+  overlay.className='modal-overlay'; overlay.id='modalOverlay';
+  var modal=document.createElement('div'); modal.className='modal';
+  var content='';
+  if(type==='createDeck') content=renderCreateDeckModal();
+  else if(type==='addCard') content=renderAddCardModal(data);
+  else if(type==='editCard') content=renderEditCardModal(data);
+  else if(type==='bulkImport') content=renderBulkImportModal(data);
+  else if(type==='langSelect') content=renderLangModal();
+  else if(type==='themeSelect') content=renderThemeModal();
+  else if(type==='delaySelect') content=renderDelayModal(data);
+  else if(type==='phaseSelect') content=renderPhaseModal();
+  else if(type==='howItWorks') content=renderHowModal();
+  else if(type==='about') content=renderAboutModal();
+  else if(type==='importData') content=renderImportDataModal();
+  modal.innerHTML=content;
+  overlay.appendChild(modal);
+  document.body.appendChild(overlay);
+  requestAnimationFrame(function(){overlay.classList.add('show');});
+  bindAction(overlay,function(e){var tgt=e.target||e.srcElement;if(tgt===overlay)closeModal();});
+  var closeBtn=overlay.querySelector('.modal-close');
+  if(closeBtn)bindAction(closeBtn,function(){closeModal();});
+  bindModalEvents(type,data);
+}
+function closeModal(){
+  var overlay=document.getElementById('modalOverlay');
+  if(overlay){overlay.classList.remove('show');setTimeout(function(){if(overlay.parentNode)overlay.parentNode.removeChild(overlay);},350);}
+  currentModal=null;
+}
+
+function renderCreateDeckModal(){
+  var html='<div class="modal-header"><div class="modal-title">'+t('createDeck')+'</div><button class="modal-close">&#10005;</button></div>';
+  html+='<div class="section-title">'+t('fromTemplate')+'</div><div class="template-grid">';
+  html+='<button class="template-card" data-tmpl="engVocab"><div class="template-icon">&#127468;&#127463;</div><div class="template-name">'+t('engVocab')+'</div></button>';
+  html+='<button class="template-card" data-tmpl="jpHiragana"><div class="template-icon">&#127471;&#127477;</div><div class="template-name">'+t('jpHiragana')+'</div></button>';
+  html+='<button class="template-card" data-tmpl="bioTerms"><div class="template-icon">&#129516;</div><div class="template-name">'+t('bioTerms')+'</div></button>';
+  html+='<button class="template-card" data-tmpl="mathFormulas"><div class="template-icon">&#128208;</div><div class="template-name">'+t('mathFormulas')+'</div></button>';
+  html+='<button class="template-card" data-tmpl="numberSystem"><div class="template-icon">&#128290;</div><div class="template-name">'+t('numberSystem')+'</div></button>';
+  html+='<button class="template-card" data-tmpl="pokerCards"><div class="template-icon">&#127183;</div><div class="template-name">'+t('pokerCards')+'</div></button>';
+  html+='<button class="template-card" data-tmpl="memoryPalace"><div class="template-icon">&#127963;</div><div class="template-name">'+t('memoryPalace')+'</div></button>';
+  html+='</div>';
+  html+='<div style="text-align:center;margin:16px 0;color:var(--text-muted);font-size:13px">---</div>';
+  html+='<div class="form-group"><label class="form-label">'+t('deckName')+'</label><input class="form-input" id="newDeckName" placeholder="e.g. English Words"></div>';
+  html+='<div class="form-group"><label class="form-label">'+t('description')+'</label><input class="form-input" id="newDeckDesc" placeholder="Optional"></div>';
+  html+='<button class="btn btn-primary btn-full" id="createDeckBtn">'+t('createDeck')+'</button>';
+  return html;
+}
+function renderAddCardModal(data){
+  var html='<div class="modal-header"><div class="modal-title">'+t('addCard')+'</div><button class="modal-close">&#10005;</button></div>';
+  html+='<div class="form-group"><label class="form-label">'+t('front')+'</label><input class="form-input" id="cardFront"></div>';
+  html+='<div class="form-group"><label class="form-label">'+t('back')+'</label><textarea class="form-textarea" id="cardBack"></textarea></div>';
+  var ec=[]; if(data&&data.deck) data.deck.cards.forEach(function(c){if(c.category&&ec.indexOf(c.category)<0)ec.push(c.category);});
+  html+='<div class="form-group"><label class="form-label">'+t('category')+'</label>';
+  if(ec.length>0){
+    html+='<select class="form-input" id="cardCatSelect"><option value="">---</option>';
+    ec.forEach(function(c){html+='<option value="'+escAttr(c)+'">'+escHtml(c)+'</option>';});
+    html+='<option value="__new__">'+t('newCategory')+'</option></select>';
+    html+='<input class="form-input" id="cardCatNew" placeholder="'+t('newCategory')+'" style="display:none;margin-top:8px">';
+  } else { html+='<input class="form-input" id="cardCatNew" placeholder="Optional">'; }
+  html+='</div><button class="btn btn-primary btn-full" id="addCardBtn">'+t('addCard')+'</button>';
+  return html;
+}
+function renderEditCardModal(data){
+  var html='<div class="modal-header"><div class="modal-title">'+t('editCard')+'</div><button class="modal-close">&#10005;</button></div>';
+  html+='<div class="form-group"><label class="form-label">'+t('front')+'</label><input class="form-input" id="editCardFront" value="'+escAttr(data.card.front)+'"></div>';
+  html+='<div class="form-group"><label class="form-label">'+t('back')+'</label><textarea class="form-textarea" id="editCardBack">'+escHtml(data.card.back)+'</textarea></div>';
+  var ec=[]; if(data.deck) data.deck.cards.forEach(function(c){if(c.category&&ec.indexOf(c.category)<0)ec.push(c.category);});
+  html+='<div class="form-group"><label class="form-label">'+t('category')+'</label>';
+  var cc=data.card.category||'';
+  if(ec.length>0){
+    html+='<select class="form-input" id="editCardCatSelect"><option value="">---</option>';
+    ec.forEach(function(c){html+='<option value="'+escAttr(c)+'"'+(cc===c?' selected':'')+'>'+escHtml(c)+'</option>';});
+    html+='<option value="__new__">'+t('newCategory')+'</option></select>';
+    html+='<input class="form-input" id="editCardCatNew" placeholder="'+t('newCategory')+'" style="display:none;margin-top:8px">';
+  } else { html+='<input class="form-input" id="editCardCatNew" value="'+escAttr(cc)+'" placeholder="Optional">'; }
+  html+='</div><button class="btn btn-primary btn-full" id="saveEditCardBtn">'+t('save')+'</button>';
+  return html;
+}
+function renderBulkImportModal(data){
+  var html='<div class="modal-header"><div class="modal-title">'+t('bulkImport')+'</div><button class="modal-close">&#10005;</button></div>';
+  html+='<div class="form-group"><label class="form-label">'+t('bulkHint')+'</label><textarea class="form-textarea" id="bulkText" rows="8"></textarea></div>';
+  html+='<button class="btn btn-primary btn-full" id="bulkImportBtn">'+t('importBtn')+'</button>';
+  return html;
+}
+function renderLangModal(){
+  var html='<div class="modal-header"><div class="modal-title">'+t('language')+'</div><button class="modal-close">&#10005;</button></div>';
+  html+='<div class="setting-item" data-set-lang="en" style="border-radius:12px 12px 0 0"><div class="setting-left"><div class="setting-icon">&#127468;&#127463;</div><div class="setting-label">English</div></div>'+(appData.settings.lang==='en'?'<div style="color:var(--primary);font-weight:700">&#10003;</div>':'')+'</div>';
+  html+='<div class="setting-item" data-set-lang="zh" style="border-radius:0 0 12px 12px"><div class="setting-left"><div class="setting-icon">&#127464;&#127475;</div><div class="setting-label">中文</div></div>'+(appData.settings.lang==='zh'?'<div style="color:var(--primary);font-weight:700">&#10003;</div>':'')+'</div>';
+  return html;
+}
+function renderThemeModal(){
+  var html='<div class="modal-header"><div class="modal-title">'+t('theme')+'</div><button class="modal-close">&#10005;</button></div>';
+  [{k:'auto',l:t('auto')},{k:'light',l:t('light')},{k:'dark',l:t('dark')}].forEach(function(th,idx){
+    var rad=idx===0?'border-radius:12px 12px 0 0':(idx===2?'border-radius:0 0 12px 12px':'');
+    html+='<div class="setting-item" data-set-theme="'+th.k+'" style="'+rad+'"><div class="setting-left"><div class="setting-label">'+th.l+'</div></div>'+(appData.settings.theme===th.k?'<div style="color:var(--primary);font-weight:700">&#10003;</div>':'')+'</div>';
+  });
+  return html;
+}
+function renderDelayModal(data){
+  var field=data.field, current=appData.settings[field];
+  var html='<div class="modal-header"><div class="modal-title">'+t(field)+'</div><button class="modal-close">&#10005;</button></div>';
+  var options=field==='f1Delay'?[2,3,4,5]:[1,1.5,2,3];
+  options.forEach(function(v){
+    html+='<div class="setting-item" data-set-delay="'+v+'" data-field="'+field+'"><div class="setting-label">'+v+' '+t('seconds')+'</div>'+(current===v?'<div style="color:var(--primary);font-weight:700">&#10003;</div>':'')+'</div>';
+  });
+  return html;
+}
+function renderPhaseModal(){
+  var html='<div class="modal-header"><div class="modal-title">'+t('phase')+'</div><button class="modal-close">&#10005;</button></div>';
+  [1,2,3,4].forEach(function(p){
+    html+='<div class="setting-item" data-set-phase="'+p+'" style="border-radius:10px;margin-bottom:8px"><div class="setting-label">'+t('phase'+p)+'</div>'+(appData.settings.phase===p?'<div style="color:var(--primary);font-weight:700">&#10003;</div>':'')+'</div>';
+  });
+  return html;
+}
+function renderHowModal(){
+  var html='<div class="modal-header"><div class="modal-title">'+t('howItWorks')+'</div><button class="modal-close">&#10005;</button></div>';
+  for(var i=1;i<=5;i++) html+='<div class="how-step"><div class="how-num">'+i+'</div><div class="how-text">'+t('howStep'+i)+'</div></div>';
+  return html;
+}
+function renderAboutModal(){
+  var html='<div class="modal-header"><div class="modal-title">'+t('about')+'</div><button class="modal-close">&#10005;</button></div>';
+  html+='<div class="about-logo">FlashRecall</div><div class="about-version">'+t('version')+'</div>';
+  html+='<div style="text-align:center;color:var(--text-secondary);font-size:14px;line-height:1.6;padding:0 16px">';
+  html+=appData.settings.lang==='zh'?'FlashRecall 是一款智能闪卡应用，集成7种训练模式、弱项追踪、自适应阻力机制，让你的记忆更加深刻。':'FlashRecall is a smart flashcard app with 7 training modes, weak item tracking, and adaptive friction for deeper memory retention.';
+  html+='</div>';
+  return html;
+}
+function renderImportDataModal(){
+  var html='<div class="modal-header"><div class="modal-title">'+t('importData')+'</div><button class="modal-close">&#10005;</button></div>';
+  html+='<div class="form-group"><label class="form-label">'+t('pasteJson')+'</label><textarea class="form-textarea" id="importJsonText" rows="8"></textarea></div>';
+  html+='<button class="btn btn-primary btn-full" id="importJsonBtn">'+t('importBtn')+'</button>';
+  return html;
+}
+
+// ===== CONFIRM DIALOG =====
+function showConfirm(title,msg,yesText,yesCls,onYes){
+  var overlay=document.createElement('div');
+  overlay.className='confirm-overlay'; overlay.id='confirmOverlay';
+  overlay.innerHTML='<div class="confirm-box"><div class="confirm-title">'+title+'</div><div class="confirm-msg">'+msg+'</div><div class="confirm-btns"><button class="btn btn-secondary" id="confirmNo">'+t('no')+'</button><button class="btn '+yesCls+'" id="confirmYes">'+yesText+'</button></div></div>';
+  document.body.appendChild(overlay);
+  requestAnimationFrame(function(){overlay.classList.add('show');});
+  bindAction(document.getElementById('confirmNo'),function(){closeConfirm();});
+  bindAction(document.getElementById('confirmYes'),function(){closeConfirm();onYes();});
+  bindAction(overlay,function(e){var tgt=e.target||e.srcElement;if(tgt===overlay)closeConfirm();});
+}
+function closeConfirm(){
+  var o=document.getElementById('confirmOverlay');
+  if(o){o.classList.remove('show');setTimeout(function(){if(o.parentNode)o.parentNode.removeChild(o);},200);}
+}
+
+// ===== BIND EVENTS =====
+function bindEvents(){
+  // Nav
+  var navItems=document.querySelectorAll('.nav-item');
+  for(var i=0;i<navItems.length;i++){
+    (function(item){
+      var nav=item.getAttribute('data-nav');
+      bindAction(item,function(){currentPage=nav;studyState=null;clearStudyTimers();render();});
+    })(navItems[i]);
+  }
+
+  var fab=document.getElementById('fabAdd');
+  if(fab) bindAction(fab,function(){openModal('createDeck');});
+
+  var homePro=document.getElementById('homePro');
+  if(homePro) bindAction(homePro,function(){showProModal('homeBanner');});
+
+  // Deck action buttons
+  bindDataActions('[data-study-deck]',function(deckId,e){e.stopPropagation();openModeSelect(deckId);});
+  bindDataActions('[data-browse-deck]',function(deckId,e){e.stopPropagation();openBrowse(deckId);});
+  bindDataActions('[data-edit-deck]',function(deckId,e){e.stopPropagation();openDeckEditor(deckId);});
+  bindDataActions('[data-delete-deck]',function(deckId,e){
+    e.stopPropagation();
+    showConfirm(t('confirmDelete'),t('confirmDeleteMsg'),t('yes'),'btn-danger',function(){
+      appData.decks=appData.decks.filter(function(dk){return dk.id!==deckId;});
+      delete appData.weak[deckId]; delete appData.practiced[deckId]; delete appData.modeSettings[deckId];
+      saveData(); render();
+    });
+  });
+
+  // Study deck selection
+  bindDataActions('[data-start-study]',function(deckId){openModeSelect(deckId);});
+
+  // Mode selection
+  bindDataActions('[data-mode]',function(modeId){onModeSelected(modeId);});
+
+  // Browse filter
+  bindDataActions('[data-browse-filter]',function(cat){if(studyState){studyState.browseFilter=cat;render();}});
+  bindDataActions('[data-browse-card]',function(cardId){
+    if(!studyState||!studyState.deck) return;
+    var card=studyState.deck.cards.find(function(c){return c.id===cardId;});
+    if(card) openModal('editCard',{deck:studyState.deck,card:card});
+  });
+
+  // Study back button
+  var studyBack=document.getElementById('studyBack');
+  if(studyBack) bindAction(studyBack,function(){
+    clearStudyTimers();
+    if(studyState&&(studyState.seqMemorize||studyState.seqRecall)){
+      var deck=studyState.deck; studyState={modeSelect:true,deck:deck}; currentPage='study'; render(); return;
+    }
+    if(studyState&&studyState.active){studyState=null;currentPage='home';render();return;}
+    if(studyState&&studyState.modeConfig){var dk=studyState.deck;studyState={modeSelect:true,deck:dk};render();return;}
+    if(studyState&&(studyState.modeSelect||studyState.browseMode)){studyState=null;currentPage='home';render();return;}
+    if(studyState&&studyState.categorySelect){var dk2=studyState.deck||appData.decks.find(function(d){return d.id===studyState.pendingDeckId;});studyState={modeSelect:true,deck:dk2};render();return;}
+    studyState=null;currentPage='home';render();
+  });
+
+  var deckEditBack=document.getElementById('deckEditBack');
+  if(deckEditBack) bindAction(deckEditBack,function(){studyState=null;currentPage='home';render();});
+
+  // Editor buttons
+  var editorAdd=document.getElementById('editorAddCard');
+  if(editorAdd){var deckForAdd=studyState?studyState.deckEdit:null; bindAction(editorAdd,function(){openModal('addCard',{deck:deckForAdd});});}
+  var editorBulk=document.getElementById('editorBulk');
+  if(editorBulk){var deckForBulk=studyState?studyState.deckEdit:null; bindAction(editorBulk,function(){if(!isProActive()){showProModal('bulkImport');return;}openModal('bulkImport',{deck:deckForBulk});});}
+
+  // Category filter in editor
+  bindDataActions('[data-cat-filter]',function(cat){if(studyState){studyState.editorCatFilter=cat;render();}});
+
+  // Category select
+  bindDataActions('[data-cat-toggle]',function(cat){
+    if(!studyState||!studyState.categorySelection)return;
+    var idx=studyState.categorySelection.indexOf(cat);
+    if(idx>=0)studyState.categorySelection.splice(idx,1); else studyState.categorySelection.push(cat);
+    render();
+  });
+  var catSelectAll=document.getElementById('catSelectAll');
+  var catDeselectAll=document.getElementById('catDeselectAll');
+  var catStartStudy=document.getElementById('catStartStudy');
+  if(catSelectAll)bindAction(catSelectAll,function(){if(studyState&&studyState.allCategories){studyState.categorySelection=studyState.allCategories.slice();render();}});
+  if(catDeselectAll)bindAction(catDeselectAll,function(){if(studyState){studyState.categorySelection=[];render();}});
+  if(catStartStudy)bindAction(catStartStudy,function(){if(studyState&&studyState.categorySelection&&studyState.categorySelection.length>0){startStudyWithCategories();}});
+
+  // Edit/delete cards in editor
+  bindDataActions('[data-edit-card]',function(cardId){
+    var deck=studyState.deckEdit||studyState.deck;
+    var card=deck.cards.find(function(c){return c.id===cardId;});
+    if(card) openModal('editCard',{deck:deck,card:card});
+  });
+  bindDataActions('[data-delete-card]',function(cardId){
+    showConfirm(t('confirmDeleteCard'),t('confirmDeleteCardMsg'),t('yes'),'btn-danger',function(){
+      var deck=studyState.deckEdit;
+      deck.cards=deck.cards.filter(function(c){return c.id!==cardId;});
+      var realDeck=appData.decks.find(function(d){return d.id===deck.id;});
+      if(realDeck)realDeck.cards=deck.cards;
+      removeWeakItem(deck.id,cardId);
+      saveData();render();
+    });
+  });
+
+  // F0 reveal button
+  bindAction(document.getElementById('f0Reveal'),function(){onF0Reveal();});
+  // Friction buttons
+  bindAction(document.getElementById('frictionRecall'),function(){onFrictionRecall();});
+  bindAction(document.getElementById('frictionDunno'),function(){onFrictionDunno();});
+
+  // Eval buttons
+  bindDataActions('[data-eval]',function(val){onEval(val);});
+
+  // Summary buttons
+  bindAction(document.getElementById('summaryAgain'),function(){replaySession();});
+  bindAction(document.getElementById('summaryNewGroup'),function(){if(studyState&&studyState.deck){openModeSelect(studyState.deck.id);}});
+  bindAction(document.getElementById('summaryMissed'),function(){replayMissed();});
+  bindAction(document.getElementById('summaryHome'),function(){studyState=null;currentPage='home';render();});
+  bindAction(document.getElementById('studyGoHome'),function(){studyState=null;currentPage='home';render();});
+
+  // Remove weak items from summary
+  bindDataActions('[data-remove-weak]',function(cardId){
+    if(studyState&&studyState.deck) removeWeakItem(studyState.deck.id,cardId);
+    render();
+  });
+
+  // Mode config
+  var mrt=document.getElementById('modeRepeatToggle');
+  if(mrt) bindAction(mrt,function(){mrt.classList.toggle('active');});
+  var stb=document.getElementById('startTrainingBtn');
+  if(stb) bindAction(stb,function(){confirmModeStart();});
+
+  // Picker
+  var pickerAll=document.getElementById('pickerAll');
+  var pickerNone=document.getElementById('pickerNone');
+  if(pickerAll)bindAction(pickerAll,function(){setPickerAll(true);});
+  if(pickerNone)bindAction(pickerNone,function(){setPickerAll(false);});
+
+  // Render code picker for mode config
+  if(studyState&&studyState.modeConfig){
+    setTimeout(function(){renderCodePicker();},0);
+  }
+
+  // Sequence
+  bindDataActions('[data-seq-mode]',function(mode){if(studyState){studyState.seqShowMode=mode;render();if(mode==='one')startByOneMode();}});
+  bindAction(document.getElementById('seqReadyBtn'),function(){startSeqRecall();});
+  bindDataActions('[data-seq-opt]',function(idx){onSeqOption(parseInt(idx));});
+
+  // Settings
+  bindAction(document.getElementById('setLang'),function(){openModal('langSelect');});
+  bindAction(document.getElementById('setTheme'),function(){openModal('themeSelect');});
+  bindAction(document.getElementById('setPhase'),function(){openModal('phaseSelect');});
+  bindAction(document.getElementById('setF1'),function(){openModal('delaySelect',{field:'f1Delay'});});
+  bindAction(document.getElementById('setF2'),function(){openModal('delaySelect',{field:'f2Delay'});});
+  bindAction(document.getElementById('setExport'),function(){exportData();});
+  bindAction(document.getElementById('setImport'),function(){openModal('importData');});
+  bindAction(document.getElementById('setProUpgrade'),function(){showProModal('settingsUpgrade');});
+  bindAction(document.getElementById('setThemeLocked'),function(){showProModal('darkMode');});
+  bindAction(document.getElementById('setF1Locked'),function(){showProModal('customDelay');});
+  bindAction(document.getElementById('setF2Locked'),function(){showProModal('customDelay');});
+  bindAction(document.getElementById('setExportLocked'),function(){showProModal('exportData');});
+  bindAction(document.getElementById('setImportLocked'),function(){showProModal('importData');});
+  bindDataActions('[data-pro-gate]',function(key){showProModal(key);});
+  bindAction(document.getElementById('setClear'),function(){
+    showConfirm(t('clearConfirm'),t('clearConfirmMsg'),t('clearYes'),'btn-danger',function(){
+      var savedPro=appData.settings.proUnlocked;var savedTrial=appData.settings.trialStartDate;
+      appData=JSON.parse(JSON.stringify(defaultData));
+      appData.settings.onboarded=true;appData.settings.lang=detectLang();
+      appData.settings.proUnlocked=savedPro;appData.settings.trialStartDate=savedTrial;
+      saveData();render();
+    });
+  });
+  bindAction(document.getElementById('setHow'),function(){openModal('howItWorks');});
+  bindAction(document.getElementById('setAbout'),function(){openModal('about');});
+
+  // Seq timers
+  if(studyState&&studyState.seqMemorize) startSeqMemTimer();
+  if(studyState&&studyState.seqRecall) startSeqRecTimer();
+  // Sprint timer
+  if(studyState&&studyState.active&&studyState.studyMode==='sprint'&&studyState.phase!=='eval'&&studyState.phase!=='show-answer') startSprintTimer();
+}
+
+function bindDataActions(selector,fn){
+  var attrMatch=selector.match(/data-[\w-]+/);
+  if(!attrMatch)return;
+  var attrName=attrMatch[0];
+  var els=document.querySelectorAll(selector);
+  for(var i=0;i<els.length;i++){
+    (function(el){
+      var val=el.getAttribute(attrName);
+      bindAction(el,function(e){fn(val,e);});
+    })(els[i]);
+  }
+}
+
+function bindModalEvents(type,data){
+  var overlay=document.getElementById('modalOverlay');
+  if(!overlay)return;
+  if(type==='createDeck'){
+    bindAction(document.getElementById('createDeckBtn'),function(){
+      var name=document.getElementById('newDeckName').value.trim();if(!name)return;
+      var desc=document.getElementById('newDeckDesc').value.trim();
+      var deck={id:genId(),name:name,description:desc,createdAt:new Date().toISOString(),cards:[]};
+      appData.decks.push(deck);saveData();closeModal();openDeckEditor(deck.id);
+    });
+    var tmplBtns=overlay.querySelectorAll('[data-tmpl]');
+    for(var i=0;i<tmplBtns.length;i++){
+      (function(btn){var tmpl=btn.getAttribute('data-tmpl');bindAction(btn,function(){createDeckFromTemplate(tmpl);closeModal();render();});})(tmplBtns[i]);
+    }
+  }
+  if(type==='addCard'){
+    var catSel=document.getElementById('cardCatSelect');
+    var catNew=document.getElementById('cardCatNew');
+    if(catSel&&catNew) catSel.addEventListener('change',function(){catNew.style.display=catSel.value==='__new__'?'':'none';});
+    bindAction(document.getElementById('addCardBtn'),function(){
+      var front=document.getElementById('cardFront').value.trim();
+      var back=document.getElementById('cardBack').value.trim();
+      if(!front||!back)return;
+      var category='';
+      var cs=document.getElementById('cardCatSelect');
+      var cn=document.getElementById('cardCatNew');
+      if(cs) category=cs.value==='__new__'?(cn?cn.value.trim():''):cs.value;
+      else if(cn) category=cn.value.trim();
+      var card={id:genId(),front:front,back:back,category:category,mastery:0,successStreak:0,failStreak:0,firstSeen:true,lastReview:null,nextReview:null,revealTooFast:false};
+      data.deck.cards.push(card);
+      var rd=appData.decks.find(function(d){return d.id===data.deck.id;});
+      if(rd)rd.cards=data.deck.cards;
+      saveData();closeModal();render();
+    });
+  }
+  if(type==='editCard'){
+    var ecs=document.getElementById('editCardCatSelect');
+    var ecn=document.getElementById('editCardCatNew');
+    if(ecs&&ecn) ecs.addEventListener('change',function(){ecn.style.display=ecs.value==='__new__'?'':'none';});
+    bindAction(document.getElementById('saveEditCardBtn'),function(){
+      var front=document.getElementById('editCardFront').value.trim();
+      var back=document.getElementById('editCardBack').value.trim();
+      if(!front||!back)return;
+      var category='';
+      var s=document.getElementById('editCardCatSelect');
+      var n=document.getElementById('editCardCatNew');
+      if(s) category=s.value==='__new__'?(n?n.value.trim():''):s.value;
+      else if(n) category=n.value.trim();
+      data.card.front=front;data.card.back=back;data.card.category=category;
+      saveData();closeModal();render();
+    });
+  }
+  if(type==='bulkImport'){
+    bindAction(document.getElementById('bulkImportBtn'),function(){
+      var text=document.getElementById('bulkText').value.trim();if(!text)return;
+      var lines=text.split('\n');
+      lines.forEach(function(line){
+        var parts=line.split('\t');
+        if(parts.length>=2){
+          var cat=parts.length>=3?parts[2].trim():'';
+          data.deck.cards.push({id:genId(),front:parts[0].trim(),back:parts[1].trim(),category:cat,mastery:0,successStreak:0,failStreak:0,firstSeen:true,lastReview:null,nextReview:null,revealTooFast:false});
+        }
+      });
+      var rd=appData.decks.find(function(d){return d.id===data.deck.id;});
+      if(rd)rd.cards=data.deck.cards;
+      saveData();closeModal();render();
+    });
+  }
+  if(type==='langSelect'){
+    var lbs=overlay.querySelectorAll('[data-set-lang]');
+    for(var l=0;l<lbs.length;l++){(function(btn){var lang=btn.getAttribute('data-set-lang');bindAction(btn,function(){appData.settings.lang=lang;saveData();closeModal();render();});})(lbs[l]);}
+  }
+  if(type==='themeSelect'){
+    var tbs=overlay.querySelectorAll('[data-set-theme]');
+    for(var th=0;th<tbs.length;th++){(function(btn){var theme=btn.getAttribute('data-set-theme');bindAction(btn,function(){appData.settings.theme=theme;saveData();closeModal();render();});})(tbs[th]);}
+  }
+  if(type==='delaySelect'){
+    var dbs=overlay.querySelectorAll('[data-set-delay]');
+    for(var dl=0;dl<dbs.length;dl++){(function(btn){var val=parseFloat(btn.getAttribute('data-set-delay'));var field=btn.getAttribute('data-field');bindAction(btn,function(){appData.settings[field]=val;saveData();closeModal();render();});})(dbs[dl]);}
+  }
+  if(type==='phaseSelect'){
+    var pbs=overlay.querySelectorAll('[data-set-phase]');
+    for(var p=0;p<pbs.length;p++){(function(btn){var phase=parseInt(btn.getAttribute('data-set-phase'));bindAction(btn,function(){appData.settings.phase=phase;saveData();closeModal();render();});})(pbs[p]);}
+  }
+  if(type==='importData'){
+    bindAction(document.getElementById('importJsonBtn'),function(){
+      var text=document.getElementById('importJsonText').value.trim();
+      try{var imported=JSON.parse(text);if(imported.settings&&imported.decks){appData=imported;saveData();closeModal();render();alert(t('importSuccess'));}else{alert(t('importError'));}}
+      catch(e){alert(t('importError'));}
+    });
+  }
+}
+
+// ===== NAVIGATION HELPERS =====
+function openModeSelect(deckId){
+  var deck=appData.decks.find(function(d){return d.id===deckId;});
+  if(!deck)return;
+  currentPage='study';
+  studyState={modeSelect:true,deck:deck};
+  render();
+}
+function openBrowse(deckId){
+  var deck=appData.decks.find(function(d){return d.id===deckId;});
+  if(!deck)return;
+  currentPage='study';
+  studyState={browseMode:true,deck:deck,browseFilter:''};
+  render();
+}
+function openDeckEditor(deckId){
+  var deck=appData.decks.find(function(d){return d.id===deckId;});
+  if(!deck)return;
+  currentPage='study';
+  studyState={deckEdit:deck};
+  render();
+}
+function exportData(){
+  var json=JSON.stringify(appData,null,2);
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(json).then(function(){alert(t('exported'));});}
+  else{var ta=document.createElement('textarea');ta.value=json;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);alert(t('exported'));}
+}
+
+// ===== MODE LOGIC =====
+function onModeSelected(modeId){
+  var deck=studyState.deck;
+  if(modeId==='todayWeak'){
+    startTodayWeakReview(deck);return;
+  }
+  studyState={modeConfig:true,deck:deck,pendingMode:modeId};
+  currentPage='study';
+  render();
+}
+
+function renderCodePicker(){
+  var picker=document.getElementById('codePicker');
+  if(!picker||!studyState)return;
+  var deck=studyState.deck;
+  var mode=studyState.pendingMode;
+  var ms=appData.modeSettings[deck.id]||{};
+  var mc=ms[mode]||{};
+  var selected=mc.selected||null;
+  var cats=[];
+  deck.cards.forEach(function(c){var cat=c.category||t('allCategories');if(cats.indexOf(cat)<0)cats.push(cat);});
+  picker.innerHTML='';
+  cats.forEach(function(cat,gi){
+    var groupCards=deck.cards.filter(function(c){return(c.category||t('allCategories'))===cat;});
+    var div=document.createElement('div');div.className='picker-group';
+    var header=document.createElement('div');header.className='picker-group-header';
+    var gCheck=document.createElement('input');gCheck.type='checkbox';gCheck.id='pg-'+gi;gCheck.dataset.group=gi;
+    var gLabel=document.createElement('span');gLabel.textContent=cat+' ('+groupCards.length+')';
+    header.appendChild(gCheck);header.appendChild(gLabel);
+    header.addEventListener('click',function(e){if(e.target!==gCheck)gCheck.click();});
+    div.appendChild(header);
+    var items=document.createElement('div');items.className='picker-items';
+    groupCards.forEach(function(card){
+      var item=document.createElement('div');item.className='picker-item';
+      var cb=document.createElement('input');cb.type='checkbox';cb.value=card.id;cb.className='code-cb';cb.dataset.group=gi;
+      cb.checked=selected?selected.indexOf(card.id)!==-1:true;
+      cb.addEventListener('change',function(){syncGroupCheck(gi);});
+      var lb=document.createElement('label');lb.textContent=card.front;
+      lb.addEventListener('click',function(){cb.click();});
+      item.appendChild(cb);item.appendChild(lb);items.appendChild(item);
+    });
+    div.appendChild(items);picker.appendChild(div);
+    gCheck.addEventListener('change',function(){
+      var cbs=items.querySelectorAll('.code-cb');
+      for(var c=0;c<cbs.length;c++)cbs[c].checked=gCheck.checked;
+    });
+    syncGroupCheck(gi);
+  });
+}
+function syncGroupCheck(gi){
+  var gCheck=document.getElementById('pg-'+gi);if(!gCheck)return;
+  var cbs=document.querySelectorAll('.code-cb[data-group="'+gi+'"]');
+  var all=true,none=true;
+  for(var c=0;c<cbs.length;c++){if(cbs[c].checked)none=false;else all=false;}
+  gCheck.checked=all;gCheck.indeterminate=!all&&!none;
+}
+function setPickerAll(val){
+  var cbs=document.querySelectorAll('.code-cb');for(var i=0;i<cbs.length;i++)cbs[i].checked=val;
+  var gcs=document.querySelectorAll('.picker-group-header input');for(var j=0;j<gcs.length;j++){gcs[j].checked=val;gcs[j].indeterminate=false;}
+}
+function getPickerSelected(){
+  var selected=[];var cbs=document.querySelectorAll('.code-cb:checked');
+  for(var i=0;i<cbs.length;i++)selected.push(cbs[i].value);
+  return selected;
+}
+
+function confirmModeStart(){
+  var mode=studyState.pendingMode;
+  var deck=studyState.deck;
+  var countEl=document.getElementById('modeCountInput');
+  var count=countEl?parseInt(countEl.value)||20:20;
+  var repeatEl=document.getElementById('modeRepeatToggle');
+  var repeat=repeatEl?repeatEl.classList.contains('active'):false;
+  var pickerEl=document.getElementById('codePicker');
+  var selected=pickerEl?getPickerSelected():null;
+  if(selected&&selected.length===deck.cards.length)selected=null;
+
+  if(!appData.modeSettings[deck.id])appData.modeSettings[deck.id]={};
+  appData.modeSettings[deck.id][mode]={count:count,repeat:repeat,selected:selected};
+  saveData();
+
+  if(mode==='sequence'){startSequenceMode(deck,count,repeat,selected);return;}
+
+  // Check categories
+  var deckCats=[];
+  var cardsPool=selected?deck.cards.filter(function(c){return selected.indexOf(c.id)>=0;}):deck.cards;
+  cardsPool.forEach(function(c){if(c.category&&deckCats.indexOf(c.category)<0)deckCats.push(c.category);});
+
+  startStudySession(deck,mode,cardsPool,count,repeat);
+}
+
+// ===== STUDY SESSION =====
+var studyTimers=[];
+function clearStudyTimers(){studyTimers.forEach(function(t){clearTimeout(t);clearInterval(t);});studyTimers=[];}
+
+function startStudySession(deck,mode,cardsPool,count,repeat){
+  clearStudyTimers();
+  var cards=buildStudyDeck(deck,mode,cardsPool,count,repeat);
+  if(cards.length===0){
+    if(mode==='random') alert(t('allPracticedToday'));
+    currentPage='study';studyState={active:true,deck:deck,cards:[],currentCard:null,cardIndex:0,totalCards:0,elapsed:0,results:[],studyMode:mode};
+    render();return;
+  }
+  studyState={
+    active:true, deck:deck, cards:cards, currentCard:cards[0],
+    cardIndex:0, totalCards:cards.length, elapsed:0, results:[],
+    phase:'friction', frictionLevel:0, frictionMsg:'', countdown:0,
+    countdownRunning:false, blurring:false, clearing:false, lockingIn:false,
+    revealTime:null, startTime:Date.now(), summary:false, totalTime:0,
+    f2DontKnow:false, studyMode:mode, missedCards:[],
+    lastCards:cards.slice(), lastMode:mode, lastDeck:deck
+  };
+  currentPage='study';
+  var timerInterval=setInterval(function(){
+    if(studyState&&studyState.active){
+      studyState.elapsed=Math.floor((Date.now()-studyState.startTime)/1000);
+      var timerEl=document.querySelector('.study-timer');
+      if(timerEl)timerEl.textContent=formatTime(studyState.elapsed);
+    }
+  },1000);
+  studyTimers.push(timerInterval);
+  determineFriction();
+  render();
+}
+
+function buildStudyDeck(deck,mode,cardsPool,count,repeat){
+  var cards=cardsPool.slice();
+  if(mode==='random'){
+    var practiced=getPracticedToday(deck.id);
+    cards=cards.filter(function(c){return practiced.indexOf(c.id)===-1;});
+    if(cards.length===0)return[];
+    cards=pickCodes(cards,count,repeat);
+  }
+  else if(mode==='reverse'){
+    cards=pickCodes(cards,count,repeat);
+  }
+  else if(mode==='confusable'){
+    var pairs=getConfusablePairs(deck);
+    var pairPool=pairs.filter(function(p){return cardsPool.indexOf(p[0])>=0&&cardsPool.indexOf(p[1])>=0;});
+    var pairCount=Math.ceil(count/4);
+    var chosenPairs=pickRandom(pairPool,pairCount);
+    var result=[];
+    chosenPairs.forEach(function(p){result.push(p[0]);result.push(p[1]);result.push(p[0]);result.push(p[1]);});
+    return shuffle(result);
+  }
+  else if(mode==='sprint'){
+    cards=pickCodes(cards,count,repeat);
+  }
+  else if(mode==='weak'){
+    var weakItems=getWeakForDeck(deck.id);
+    var weakCards=cards.filter(function(c){return!!weakItems[c.id];});
+    if(weakCards.length===0)return[];
+    var fill=pickRandom(cards.filter(function(c){return!weakItems[c.id];}),Math.min(5,cards.length-weakCards.length));
+    var all=shuffle(weakCards.concat(fill).concat(weakCards));
+    if(count>0)all=all.slice(0,count);
+    return all;
+  }
+  else if(mode==='multi'){
+    var phase=appData.settings.phase;
+    var gs=phase>=4?3:2;
+    var result2=[];
+    for(var i=0;i<count;i++){
+      var picked=pickRandom(cards,gs);
+      var multiCard={id:genId(),front:picked[0].front,back:picked[0].back,
+        fronts:picked.map(function(c){return c.front;}),
+        backs:picked.map(function(c){return c.back;}),
+        cardIds:picked.map(function(c){return c.id;}),
+        category:picked[0].category,mastery:0,successStreak:0,failStreak:0,firstSeen:true,lastReview:null,nextReview:null,revealTooFast:false};
+      result2.push(multiCard);
+    }
+    return result2;
+  }
+  return shuffle(cards);
+}
+
+function startTodayWeakReview(deck){
+  var weakItems=getWeakForDeck(deck.id);
+  var td=todayStr();
+  var todayWeakCards=deck.cards.filter(function(c){return weakItems[c.id]&&weakItems[c.id].addedDate===td;});
+  if(todayWeakCards.length===0){alert(t('noWeakItems'));return;}
+  var cards=shuffle(todayWeakCards.concat(todayWeakCards));
+  startStudySession(deck,'todayWeak',cards,cards.length,false);
+}
+
+function startStudyWithCategories(){
+  var ss=studyState;
+  var deck=appData.decks.find(function(d){return d.id===ss.pendingDeckId;});
+  if(!deck)return;
+  var cards=getDueCards(deck).filter(function(c){return ss.categorySelection.indexOf(c.category)>=0;});
+  startStudySession(deck,ss.pendingMode||'random',cards,cards.length,false);
+}
+
+// ===== FRICTION =====
+function determineFriction(){
+  var ss=studyState;
+  var card=ss.currentCard;if(!card)return;
+  var friction=2;
+  if(ss.studyMode==='sprint'){friction=0;}
+  else if(card.firstSeen){friction=0;}
+  else if(card.mastery===3&&card.failStreak===0){friction=0;}
+  else if(card.mastery===2){friction=1;}
+  if(card.failStreak>=2||card.revealTooFast) friction=Math.min(2,friction+1);
+  if(card.lastReview){var gap=daysBetween(card.lastReview,todayStr());if(gap>14)friction=Math.min(2,friction+1);}
+  if(ss.studyMode==='sprint')friction=0;
+  ss.frictionLevel=friction;
+  ss.f2DontKnow=false;
+
+  if(friction===0){
+    ss.phase='friction';ss.frictionMsg='';ss.countdownRunning=false;ss.f0Ready=true;
+    render();
+  } else if(friction===1){
+    ss.phase='friction';ss.frictionMsg=t('sayInMind');ss.countdown=appData.settings.f1Delay;ss.countdownRunning=true;
+    render();
+    startCountdown(function(){
+      ss.lockingIn=true;ss.phase='show-answer';ss.blurring=true;ss.clearing=false;render();
+      var tid2=setTimeout(function(){
+        ss.lockingIn=false;ss.blurring=false;ss.clearing=true;render();
+        var tid3=setTimeout(function(){ss.clearing=false;ss.phase='eval';ss.revealTime=Date.now();render();},600);
+        studyTimers.push(tid3);
+      },1000);
+      studyTimers.push(tid2);
+    });
+  } else {
+    ss.phase='friction';ss.frictionMsg=t('sayComplete');ss.countdownRunning=false;render();
+  }
+}
+
+function startCountdown(cb){
+  var ss=studyState;
+  var cid=setInterval(function(){
+    ss.countdown--;
+    var cdEl=document.querySelector('.study-countdown');
+    if(cdEl)cdEl.textContent=ss.countdown;
+    if(ss.countdown<=0){clearInterval(cid);ss.countdownRunning=false;cb();}
+  },1000);
+  studyTimers.push(cid);
+}
+
+function onF0Reveal(){
+  var ss=studyState;if(!ss||!ss.active||!ss.f0Ready)return;
+  ss.f0Ready=false;
+  // F0: quick blur-to-clear (0.5s lock-in then reveal)
+  ss.phase='confirm';ss.frictionMsg=t('confirmAnswer');render();
+  var tid=setTimeout(function(){showAnswer(true);},500);
+  studyTimers.push(tid);
+}
+
+function onFrictionRecall(){
+  var ss=studyState;
+  ss.lockingIn=true;ss.phase='show-answer';ss.blurring=true;ss.clearing=false;render();
+  var tid=setTimeout(function(){
+    ss.lockingIn=false;ss.blurring=false;ss.clearing=true;render();
+    var tid2=setTimeout(function(){ss.clearing=false;ss.phase='eval';ss.revealTime=Date.now();render();},600);
+    studyTimers.push(tid2);
+  },appData.settings.f2Delay*1000);
+  studyTimers.push(tid);
+}
+
+function onFrictionDunno(){
+  var ss=studyState;
+  ss.f2DontKnow=true;
+  showAnswer(false);
+  var tid=setTimeout(function(){onEval('forgot');},1500);
+  studyTimers.push(tid);
+}
+
+function showAnswer(withBlur){
+  var ss=studyState;
+  if(withBlur){
+    ss.phase='show-answer';ss.blurring=true;ss.clearing=false;render();
+    var tid=setTimeout(function(){
+      ss.blurring=false;ss.clearing=true;render();
+      var tid2=setTimeout(function(){ss.clearing=false;ss.phase='eval';ss.revealTime=Date.now();render();},600);
+      studyTimers.push(tid2);
+    },100);
+    studyTimers.push(tid);
+  } else {
+    ss.phase='show-answer';ss.blurring=false;ss.clearing=false;render();
+  }
+}
+
+function onEval(result){
+  var ss=studyState;if(!ss||!ss.currentCard)return;
+  var card=ss.currentCard;
+  var realDeck=appData.decks.find(function(d){return d.id===ss.deck.id;});
+  // For multi-read cards, update all involved cards
+  var cardIds=card.cardIds||[card.id];
+  cardIds.forEach(function(cid){
+    var realCard=realDeck?realDeck.cards.find(function(c){return c.id===cid;}):null;
+    if(!realCard)return;
+    var td=todayStr();
+    realCard.lastReview=td;realCard.firstSeen=false;
+    var baseInterval;
+    if(result==='remembered'){
+      realCard.mastery=Math.min(3,realCard.mastery+1);realCard.successStreak++;realCard.failStreak=0;
+      baseInterval=Math.round(([0,1,3,7][realCard.mastery]||7)*1.5);
+      markWeakCorrect(ss.deck.id,cid);
+    } else if(result==='vague'){
+      realCard.successStreak=0;realCard.failStreak=0;
+      baseInterval=[0,1,3,7][realCard.mastery]||1;
+    } else {
+      realCard.mastery=Math.max(0,realCard.mastery-1);realCard.failStreak++;realCard.successStreak=0;
+      baseInterval=1;
+      addWeakItem(ss.deck.id,cid);
+      if(!ss.missedCards)ss.missedCards=[];
+      var mc=realDeck.cards.find(function(c){return c.id===cid;});
+      if(mc&&!ss.missedCards.some(function(m){return m.id===cid;})) ss.missedCards.push(mc);
+    }
+    if(ss.revealTime&&(Date.now()-ss.revealTime)<1000) realCard.revealTooFast=true; else realCard.revealTooFast=false;
+    if(isProActive()){var next=new Date();next.setDate(next.getDate()+baseInterval);realCard.nextReview=next.toISOString().split('T')[0];}else{realCard.nextReview=null;}
+  });
+
+  // Update study card
+  card.mastery=Math.min(3,(card.mastery||0)+(result==='remembered'?1:result==='forgot'?-1:0));
+  card.firstSeen=false;
+  ss.results.push({cardId:card.id,result:result});
+  saveData();
+
+  // Record practiced for random mode
+  if(ss.studyMode==='random') recordPracticed(ss.deck.id,cardIds);
+
+  stopSprintTimer();
+  ss.cardIndex++;
+  if(ss.cardIndex>=ss.totalCards){
+    clearStudyTimers();ss.active=false;ss.summary=true;
+    ss.totalTime=Math.floor((Date.now()-ss.startTime)/1000);
+    updateStreak();render();
+  } else {
+    ss.currentCard=ss.cards[ss.cardIndex];
+    ss.phase='friction';ss.lockingIn=false;ss.blurring=false;ss.clearing=false;ss.f2DontKnow=false;
+    determineFriction();
+  }
+}
+
+// ===== REPLAY =====
+function replaySession(){
+  var ss=studyState;if(!ss||!ss.lastCards)return;
+  startStudySession(ss.lastDeck||ss.deck,ss.lastMode||ss.studyMode,shuffle(ss.lastCards),ss.lastCards.length,false);
+}
+function replayMissed(){
+  var ss=studyState;if(!ss||!ss.missedCards||ss.missedCards.length===0)return;
+  var missed=ss.missedCards.slice();
+  var doubled=missed.concat(missed);
+  startStudySession(ss.deck,ss.lastMode||ss.studyMode,shuffle(doubled),doubled.length,false);
+}
+
+// ===== SPRINT TIMER =====
+var sprintInterval=null;
+function startSprintTimer(){
+  stopSprintTimer();
+  var ss=studyState;if(!ss||!ss.active||ss.studyMode!=='sprint')return;
+  var phase=appData.settings.phase;
+  var ms=phase===1?3000:phase===2?2000:1500;
+  var startT=Date.now();
+  sprintInterval=setInterval(function(){
+    var fill=document.getElementById('sprintFill');if(!fill)return;
+    var p=Math.max(0,1-(Date.now()-startT)/ms)*100;
+    fill.style.width=p+'%';
+    fill.className='sprint-bar-fill'+(p<20?' danger':p<50?' warning':'');
+    if(Date.now()-startT>=ms){stopSprintTimer();showAnswer(true);}
+  },50);
+  studyTimers.push(sprintInterval);
+}
+function stopSprintTimer(){if(sprintInterval){clearInterval(sprintInterval);sprintInterval=null;}}
+
+// ===== SEQUENCE MODE =====
+var seqRAF=null;
+var seqByOneTimer=null;
+function startSequenceMode(deck,count,repeat,selected){
+  clearStudyTimers();
+  var cardsPool=selected?deck.cards.filter(function(c){return selected.indexOf(c.id)>=0;}):deck.cards;
+  if(cardsPool.length===0){alert(t('noCardsInDeck'));return;}
+  var seqCards=pickCodes(cardsPool,count,repeat);
+  studyState={seqMemorize:true,deck:deck,seqCards:seqCards,seqShowMode:'all',seqByOneIndex:0,seqMemStart:Date.now()};
+  currentPage='study';render();
+}
+function startSeqMemTimer(){
+  cancelAnimationFrame(seqRAF);
+  var el=document.getElementById('seqMemTimer');if(!el)return;
+  var start=studyState.seqMemStart;
+  function tick(){
+    if(!studyState||!studyState.seqMemorize)return;
+    el.textContent=((Date.now()-start)/1000).toFixed(1)+'s';
+    seqRAF=requestAnimationFrame(tick);
+  }
+  tick();
+}
+function startByOneMode(){
+  if(!studyState)return;
+  studyState.seqByOneIndex=0;render();
+  clearInterval(seqByOneTimer);
+  seqByOneTimer=setInterval(function(){
+    studyState.seqByOneIndex++;
+    if(studyState.seqByOneIndex>=studyState.seqCards.length){clearInterval(seqByOneTimer);seqByOneTimer=null;}
+    render();
+  },2000);
+  studyTimers.push(seqByOneTimer);
+}
+function startSeqRecall(){
+  if(!studyState)return;
+  cancelAnimationFrame(seqRAF);
+  clearInterval(seqByOneTimer);seqByOneTimer=null;
+  var seqCards=studyState.seqCards;
+  var deck=studyState.deck;
+  studyState={seqRecall:true,deck:deck,seqCards:seqCards,seqCurrentSlot:0,seqCorrect:0,
+    seqOptions:shuffle(seqCards.slice()),seqUsed:[],seqResults:[],seqAnswers:[],seqRecStart:Date.now()};
+  currentPage='study';render();
+}
+function startSeqRecTimer(){
+  cancelAnimationFrame(seqRAF);
+  var el=document.getElementById('seqRecTimer');if(!el)return;
+  var start=studyState.seqRecStart;
+  function tick(){
+    if(!studyState||!studyState.seqRecall)return;
+    el.textContent=((Date.now()-start)/1000).toFixed(1)+'s';
+    seqRAF=requestAnimationFrame(tick);
+  }
+  tick();
+}
+function onSeqOption(idx){
+  var ss=studyState;if(!ss||!ss.seqRecall)return;
+  var chosen=ss.seqOptions[idx];
+  var correct=ss.seqCards[ss.seqCurrentSlot];
+  var isCorrect=chosen.id===correct.id;
+  ss.seqResults.push(isCorrect);
+  ss.seqAnswers.push(chosen);
+  ss.seqUsed.push(chosen.id);
+  if(isCorrect)ss.seqCorrect++;
+  ss.seqCurrentSlot++;
+  if(ss.seqCurrentSlot>=ss.seqCards.length){
+    cancelAnimationFrame(seqRAF);
+    var totalTime=Math.floor((Date.now()-ss.seqRecStart)/1000);
+    // Show summary
+    studyState={summary:true,deck:ss.deck,results:ss.seqResults.map(function(r,i){return{cardId:ss.seqCards[i].id,result:r?'remembered':'forgot'};}),
+      totalTime:totalTime,missedCards:ss.seqCards.filter(function(c,i){return!ss.seqResults[i];}),
+      studyMode:'sequence',lastCards:ss.seqCards,lastMode:'sequence',lastDeck:ss.deck};
+    updateStreak();render();
+  } else {
+    render();
+  }
+}
+
+// ===== KEYBOARD SHORTCUTS =====
+document.addEventListener('keydown', function(e) {
+  if (!studyState || !studyState.active) return;
+  var ss = studyState;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (ss.phase === 'friction' && ss.frictionLevel === 0 && ss.f0Ready) onF0Reveal();
+    else if (ss.phase === 'friction' && ss.frictionLevel === 2 && !ss.countdownRunning) onFrictionRecall();
+  }
+  if (ss.phase === 'eval') {
+    if (e.code === 'ArrowLeft' || e.code === 'Digit1') onEval('remembered');
+    if (e.code === 'ArrowDown' || e.code === 'Digit3') onEval('vague');
+    if (e.code === 'ArrowRight' || e.code === 'Digit2') onEval('forgot');
+  }
+});
+
+// ===== ANDROID BACK BUTTON / GESTURE =====
+function handleBack() {
+  if (currentModal) { closeModal(); return true; }
+  if (studyState) {
+    clearStudyTimers();
+    if (studyState.seqMemorize || studyState.seqRecall) {
+      var dk = studyState.deck; studyState = {modeSelect: true, deck: dk}; currentPage = 'study'; render(); return true;
+    }
+    if (studyState.summary) { studyState = null; currentPage = 'home'; render(); return true; }
+    if (studyState.active) { studyState = null; currentPage = 'home'; render(); return true; }
+    if (studyState.modeConfig) { var dk2 = studyState.deck; studyState = {modeSelect: true, deck: dk2}; render(); return true; }
+    if (studyState.categorySelect) { var dk3 = studyState.deck || appData.decks.find(function(d){return d.id===studyState.pendingDeckId;}); studyState = {modeSelect: true, deck: dk3}; render(); return true; }
+    if (studyState.modeSelect || studyState.browseMode || studyState.deckEdit) { studyState = null; currentPage = 'home'; render(); return true; }
+    studyState = null; currentPage = 'home'; render(); return true;
+  }
+  if (currentPage !== 'home') { currentPage = 'home'; studyState = null; render(); return true; }
+  return false;
+}
+
+// Method 1: Capacitor native back button (most reliable)
+try {
+  if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+    window.Capacitor.Plugins.App.addListener('backButton', function(data) {
+      var handled = handleBack();
+      if (!handled) {
+        window.Capacitor.Plugins.App.exitApp();
+      }
+    });
+  }
+} catch(e) {}
+
+// Method 2: Browser popstate fallback
+(function() {
+  var _depth = 0;
+  function pushState() { _depth++; history.pushState({d:_depth}, ''); }
+  history.replaceState({d:0}, '');
+  pushState();
+  window.addEventListener('popstate', function() {
+    var handled = handleBack();
+    pushState(); // always keep a state to pop
+  });
+})();
+
+// ===== INIT =====
+render();
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){if(appData.settings.theme==='auto')applyTheme();});
+
+// 给 AI 助手用（ai-app.js）：列出牌组、把 AI 生成的卡做成新牌组
+window.FR = {
+  decks: function(){ return appData.decks.map(function(d){ return { name:d.name, n:(d.cards||[]).length, sample:(d.cards||[]).slice(0,8).map(function(c){return c.front+' → '+c.back;}) }; }); },
+  addDeck: function(name, cards){
+    var deck={id:genId(),name:name,description:'AI 生成',createdAt:new Date().toISOString(),
+      cards:cards.filter(function(c){return c&&c.q&&c.a;}).map(function(c){return {id:genId(),front:String(c.q),back:String(c.a),category:'',mastery:0,successStreak:0,failStreak:0,firstSeen:true,lastReview:null,nextReview:null,revealTooFast:false};})};
+    appData.decks.push(deck); saveData(); render(); return deck.cards.length;
+  }
+};
+})();
+</script>
+<script src="ai-app.js"></script>
+<script src="ai.js"></script>
+</body>
+</html>
